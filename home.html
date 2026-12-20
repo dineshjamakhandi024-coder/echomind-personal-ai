@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EchoMind AI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1080x1920.png" media="(orientation: portrait)">
+
+    <title>EchoMind AI | Your Personal AI</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+
+    <link rel="prefetch" href="login.html">
+    <link rel="prefetch" href="login.css">
+    <link rel="prefetch" href="login.js">
+</head>
+
+<body class="home-page">
+
+    <!-- BACKGROUND -->
+    <div class="background"></div>
+    <canvas id="cosmicCanvas" class="cosmic-canvas" aria-hidden="true"></canvas>
+    <div class="background-overlay"></div>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="home.html" class="logo">
+            <i class="fa-solid fa-brain"></i>
+            <span>EchoMind <b>AI</b></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="home.html" class="active">Home</a>
+            <a href="explore.html#about">About</a>
+            <a href="explore.html#features">Features</a>
+            <a href="explore.html#how-it-works">How It Works</a>
+            <a href="explore.html#faq">FAQ</a>
+        </nav>
+
+        <a href="login.html" class="nav-button">
+            Get Started <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+    </header>
+
+    <!-- HERO SECTION (SCREENSHOT AREA ONLY) -->
+    <main class="hero hero-home" id="home">
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                <span class="status-dot"></span>
+                YOUR PERSONAL OFFLINE AI
+            </div>
+
+            <h1>
+                EchoMind <span>AI</span>
+            </h1>
+
+            <h2>
+                Your Mind. Your AI.
+                <span>Always Available.</span>
+            </h2>
+
+            <p>
+                Meet your personal AI companion. Ask questions,
+                explore ideas and get intelligent assistance —
+                even when you're offline.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="explore.html#features" class="primary-button">
+                    <i class="fa-solid fa-rocket"></i>
+                    Explore Now
+                </a>
+
+                <button type="button" class="secondary-button" id="demoButton">
+                    <i class="fa-solid fa-play"></i>
+                    Watch Demo
+                </button>
+
+            </div>
+
+            <!-- GLASSMORPHISM INFO CARDS -->
+            <div class="hero-cards">
+
+                <div class="info-card">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h3>Offline Ready</h3>
+
+                    <p>Local AI Assistance</p>
+                </div>
+
+                <div class="info-card">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3>Privacy Focused</h3>
+                    <p>Your Data Matters</p>
+                </div>
+
+                <div class="info-card">
+                    <i class="fa-solid fa-infinity"></i>
+                    <h3>Intelligent Assistance</h3>
+                    <p>Explore Possibilities</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- DEMO MODAL -->
+    <div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+        <div class="modal-content">
+            <button type="button" class="close-modal" id="closeModal" aria-label="Close demo">
+                &times;
+            </button>
+            <div class="modal-icon-ring">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <h2 id="demoModalTitle">EchoMind AI Demo</h2>
+            <p>
+                Preview how EchoMind AI works locally on your device. Once your local AI model
+                and runtime are installed, you can ask questions and explore ideas without an
+                active internet connection.
+            </p>
+            <div class="modal-preview-box">
+                <div class="preview-line">
+                    <span class="preview-tag">LOCAL MODEL</span>
+                    <span class="preview-status"><i class="fa-solid fa-circle"></i> Ready Offline</span>
+                </div>
+                <p class="preview-note">
+                    Sign in via Get Started to access your personal workspace once configured.
+                </p>
+            </div>
+            <div class="modal-actions">
+                <a href="explore.html#how-it-works" class="secondary-button modal-link-btn">How It Works</a>
+                <a href="login.html" class="primary-button modal-link-btn">Get Started</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="transition-veil" id="transitionVeil" aria-hidden="true"></div>
+
+    <script src="assets/vendor/three.min.js"></script>
+    <script src="butterfly-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+    </script>
+
+</body>
+
+</html>

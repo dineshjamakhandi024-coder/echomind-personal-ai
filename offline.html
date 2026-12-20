@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <title>EchoMind AI | Reconnecting</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+            background:
+                radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.22), transparent 52%),
+                linear-gradient(160deg, #030718 0%, #020510 100%);
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 26px;
+            border-radius: 22px;
+            background: rgba(8, 15, 36, 0.86);
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+            text-align: center;
+        }
+        .logo {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            border-radius: 18px;
+            display: block;
+            box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+        .hint {
+            font-size: 12.5px;
+            color: #93c5fd;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        button {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        button:active { transform: scale(0.98); }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <img src="assets/echomind-icon.svg" alt="EchoMind AI" class="logo">
+        <h1>Cannot Reach Laptop AI Server</h1>
+        <p>EchoMind AI on your phone connects directly to your Windows laptop's local Ollama &amp; SQLite backend so both devices stay synchronized.</p>
+        <div class="hint">
+            1. Keep your laptop and phone on the same Wi-Fi or hotspot.<br>
+            2. On Windows, run <strong>START_ECHOMIND_HTTPS.bat</strong>.<br>
+            3. Tap <strong>Retry Connection</strong> below.
+        </div>
+        <button type="button" onclick="window.location.href='chat.html'">Retry Connection</button>
+    </main>
+</body>
+
+</html>

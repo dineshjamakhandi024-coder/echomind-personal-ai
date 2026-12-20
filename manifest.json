@@ -1,0 +1,56 @@
+{
+  "id": "/chat.html",
+  "name": "EchoMind AI — Offline Assistant & Safety",
+  "short_name": "EchoMind AI",
+  "description": "Offline-first personal AI assistant with voice interaction, persistent synchronized history, and Covert Women's Safety SOS.",
+  "start_url": "/chat.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#020510",
+  "theme_color": "#030718",
+  "lang": "en",
+  "prefer_related_applications": false,
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/echomind-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Chat",
+      "short_name": "New Chat",
+      "url": "/chat.html",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Covert SOS",
+      "short_name": "SOS",
+      "url": "/chat.html?open=safety",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

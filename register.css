@@ -1,0 +1,41 @@
+@import url("login.css");
+
+/* Registration page extensions */
+
+.password-rules {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 12px;
+    margin-top: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(5, 8, 25, 0.58);
+    border: 1px solid rgba(139, 92, 246, 0.18);
+}
+
+.rule-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    transition: color 0.2s ease;
+}
+
+.rule-item i {
+    font-size: 10px;
+}
+
+.rule-item.met {
+    color: var(--accent-cyan);
+}
+
+.rule-item.met i {
+    color: var(--accent-cyan);
+}
+
+@media (max-width: 480px) {
+    .password-rules {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EchoMind AI">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#0d2352"/>
+      <stop offset="55%" stop-color="#060e26"/>
+      <stop offset="100%" stop-color="#020510"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Circuit traces -->
+  <g stroke="url(#trace)" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M128 190 H76 L54 168"/>
+    <path d="M128 256 H50"/>
+    <path d="M128 322 H76 L54 344"/>
+    <path d="M384 190 H436 L458 168"/>
+    <path d="M384 256 H462"/>
+    <path d="M384 322 H436 L458 344"/>
+    <path d="M190 128 V76 L168 54"/>
+    <path d="M256 128 V50"/>
+    <path d="M322 128 V76 L344 54"/>
+    <path d="M190 384 V436 L168 458"/>
+    <path d="M256 384 V462"/>
+    <path d="M322 384 V436 L344 458"/>
+  </g>
+  <!-- Chip outer frame -->
+  <rect x="128" y="128" width="256" height="256" rx="44" fill="#050b1f" stroke="url(#accent)" stroke-width="14"/>
+  <!-- Inner processor die -->
+  <rect x="180" y="180" width="152" height="152" rx="28" fill="#071638" stroke="#38bdf8" stroke-width="5" stroke-opacity="0.55"/>
+  <!-- Core AI pulse -->
+  <circle cx="256" cy="256" r="42" fill="url(#accent)"/>
+  <circle cx="256" cy="256" r="20" fill="#e0f2fe" fill-opacity="0.9"/>
+</svg>

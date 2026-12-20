@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EchoMind AI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
+
+    <title>EchoMind AI | Create Account</title>
+
+    <link rel="stylesheet" href="register.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+</head>
+
+<body class="auth-page">
+
+    <!-- ANIMATED STAR UNIVERSE -->
+    <canvas id="starUniverse" class="star-universe" aria-hidden="true"></canvas>
+    <div class="auth-vignette" aria-hidden="true"></div>
+
+    <!-- TOP BAR -->
+    <header class="auth-topbar">
+        <a href="home.html" class="auth-logo">
+            <i class="fa-solid fa-brain"></i>
+            <span>EchoMind <b>AI</b></span>
+        </a>
+
+        <a href="home.html" class="back-home-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Home
+        </a>
+    </header>
+
+    <!-- MAIN TWO-COLUMN LAYOUT -->
+    <main class="auth-shell">
+
+        <!-- LEFT SIDE -->
+        <section class="auth-intro">
+            <div class="auth-pill">
+                <span class="pill-dot"></span>
+                ECHO MIND ACCESS
+            </div>
+
+            <h1>Begin Your <span>Journey.</span></h1>
+
+            <p class="auth-subtitle">Your private AI workspace awaits.</p>
+
+            <p class="auth-desc">
+                Create your EchoMind AI account to unlock an intelligent, privacy-focused
+                assistant built around local performance.
+            </p>
+
+            <!-- GLOWING AI ABSTRACT ORB -->
+            <div class="ai-orb-wrap" aria-hidden="true">
+                <div class="orb-halo"></div>
+                <div class="orb-ring"></div>
+                <div class="orb-ring orb-ring-2"></div>
+                <div class="orb-core">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+            </div>
+
+            <p class="auth-tagline">
+                Your Mind. Your AI. <span>Always Available.</span>
+            </p>
+        </section>
+
+        <!-- RIGHT SIDE: GLASSMORPHISM REGISTRATION CARD -->
+        <section class="auth-card" aria-labelledby="registerCardTitle">
+            <div class="card-header">
+                <h2 id="registerCardTitle">Create Account</h2>
+                <p>Set up your EchoMind AI profile.</p>
+            </div>
+
+            <div class="auth-alert" id="authAlert" role="alert" aria-live="polite">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span class="alert-text"></span>
+            </div>
+
+            <form class="auth-form" id="registerForm" novalidate>
+
+                <div class="input-group">
+                    <label for="regName">Full Name</label>
+                    <div class="input-wrap">
+                        <i class="fa-regular fa-user input-icon"></i>
+                        <input
+                            type="text"
+                            id="regName"
+                            name="fullName"
+                            placeholder="Alex Mercer"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="regEmail">Email Address</label>
+                    <div class="input-wrap">
+                        <i class="fa-regular fa-envelope input-icon"></i>
+                        <input
+                            type="email"
+                            id="regEmail"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="regPassword">Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input
+                            type="password"
+                            id="regPassword"
+                            name="password"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="regPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-shield input-icon"></i>
+                        <input
+                            type="password"
+                            id="regConfirmPassword"
+                            name="confirmPassword"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="regConfirmPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="password-rules" aria-live="polite">
+                    <span class="rule-item" id="ruleLen"><i class="fa-solid fa-circle-check"></i> 8+ characters</span>
+                    <span class="rule-item" id="ruleLetter"><i class="fa-solid fa-circle-check"></i> Contains a letter</span>
+                    <span class="rule-item" id="ruleNumber"><i class="fa-solid fa-circle-check"></i> Contains a number</span>
+                    <span class="rule-item" id="ruleMatch"><i class="fa-solid fa-circle-check"></i> Passwords match</span>
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="registerSubmitBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span class="btn-label">Create Account</span>
+                    <i class="fa-solid fa-arrow-right btn-arrow"></i>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="login.html" data-transition>Sign In</a>
+            </p>
+
+            <p class="privacy-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your conversations. Your device. Your privacy.
+            </p>
+        </section>
+
+    </main>
+
+    <script src="login.js"></script>
+    <script src="register.js"></script>
+    <script>
+        if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+argon2-cffi>=23.1.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.12
+pymupdf>=1.24.0
+pypdf>=5.0.0
+numpy>=2.0.0
+python-pptx>=1.0.0
+reportlab>=4.2.0
+python-docx>=1.1.0
+openpyxl>=3.1.0
+pandas>=2.2.0
+matplotlib>=3.9.0

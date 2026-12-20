@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EchoMind AI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1080x1920.png" media="(orientation: portrait)">
+
+    <title>EchoMind AI | Sign In</title>
+
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+</head>
+
+<body class="auth-page">
+
+    <!-- ANIMATED STAR UNIVERSE & 3D BUTTERFLY OVERLAY -->
+    <canvas id="starUniverse" class="star-universe" aria-hidden="true"></canvas>
+    <div class="auth-vignette" aria-hidden="true"></div>
+    <canvas id="butterflyOverlay" class="butterfly-overlay" aria-hidden="true"></canvas>
+    <div class="transition-veil" id="transitionVeil" aria-hidden="true"></div>
+    <script>
+        try {
+            var _t = JSON.parse(sessionStorage.getItem("echomind_bf_transition") || "null");
+            if (_t && _t.phase === "to-login" && Date.now() - _t.ts < 15000) {
+                document.getElementById("transitionVeil").classList.add("active");
+            }
+        } catch (e) {}
+    </script>
+
+    <!-- TOP BAR -->
+    <header class="auth-topbar">
+        <a href="home.html" class="auth-logo">
+            <i class="fa-solid fa-brain"></i>
+            <span>EchoMind <b>AI</b></span>
+        </a>
+
+        <a href="home.html" class="back-home-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Home
+        </a>
+    </header>
+
+    <!-- MAIN TWO-COLUMN LAYOUT -->
+    <main class="auth-shell">
+
+        <!-- LEFT SIDE -->
+        <section class="auth-intro">
+            <div class="auth-pill">
+                <span class="pill-dot"></span>
+                PERSONAL OFFLINE-FIRST AI
+            </div>
+
+            <h1>Welcome <span>Back.</span></h1>
+
+            <p class="auth-subtitle">Your intelligence companion is waiting.</p>
+
+            <p class="auth-desc">
+                Continue your journey with your personal AI assistant. Think, explore and
+                discover without limits.
+            </p>
+
+            <!-- GLOWING AI ABSTRACT ORB -->
+            <div class="ai-orb-wrap" aria-hidden="true">
+                <div class="orb-halo"></div>
+                <div class="orb-ring"></div>
+                <div class="orb-ring orb-ring-2"></div>
+                <div class="orb-core">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+            </div>
+
+            <p class="auth-tagline">
+                Your Mind. Your AI. <span>Always Available.</span>
+            </p>
+        </section>
+
+        <!-- RIGHT SIDE: GLASSMORPHISM LOGIN CARD -->
+        <section class="auth-card" aria-labelledby="loginCardTitle">
+            <div class="card-header">
+                <h2 id="loginCardTitle">Sign in to EchoMind</h2>
+                <p>Continue your intelligent journey.</p>
+            </div>
+
+            <div class="auth-alert" id="authAlert" role="alert" aria-live="polite">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span class="alert-text"></span>
+            </div>
+
+            <form class="auth-form" id="loginForm" novalidate>
+
+                <div class="input-group">
+                    <label for="loginEmail">Email Address</label>
+                    <div class="input-wrap">
+                        <i class="fa-regular fa-envelope input-icon"></i>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="loginPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-check">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        <span>Remember Me</span>
+                    </label>
+
+                    <a href="forgot-password.html" class="forgot-link" data-transition>Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="loginSubmitBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span class="btn-label">Sign In</span>
+                    <i class="fa-solid fa-arrow-right btn-arrow"></i>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="register.html" data-transition>Create Account</a>
+            </p>
+
+            <p class="privacy-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your conversations. Your device. Your privacy.
+            </p>
+        </section>
+
+    </main>
+
+    <script src="assets/vendor/three.min.js" defer></script>
+    <script src="butterfly-engine.js" defer></script>
+    <script src="login.js" defer></script>
+    <script>
+        if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+    </script>
+
+</body>
+
+</html>

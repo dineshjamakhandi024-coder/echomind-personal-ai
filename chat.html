@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EchoMind AI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/icons/splash-1080x1920.png" media="(orientation: portrait)">
+
+    <title>EchoMind AI | Chat</title>
+
+    <link rel="stylesheet" href="chat.css?v=20261220e">
+    <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+</head>
+
+<body class="chat-page">
+
+    <!-- FULLSCREEN FUTURISTIC MOTHERBOARD ELECTRICITY VIDEO + REACTIVE ENERGY LAYERS -->
+    <div class="chat-bg-fallback" aria-hidden="true"></div>
+    <video id="chatBgVideo" class="chat-bg-video" autoplay muted loop playsinline
+        webkit-playsinline x5-playsinline preload="metadata" poster="assets/icons/chat-motherboard-poster.png"
+        disablepictureinpicture disableremoteplayback aria-hidden="true">
+        <source src="assets/chat-motherboard-bg.mp4" type="video/mp4">
+    </video>
+    <canvas id="cosmicChatCanvas" class="cosmic-chat-canvas" aria-hidden="true"></canvas>
+    <div class="chat-ambient-vignette" aria-hidden="true"></div>
+    <div class="chat-energy-field" aria-hidden="true">
+        <div class="energy-processor-glow"></div>
+        <div class="energy-inward-ring ring-1"></div>
+        <div class="energy-inward-ring ring-2"></div>
+        <div class="energy-wave wave-a"></div>
+        <div class="energy-wave wave-b"></div>
+    </div>
+
+    <!-- PARTICLE ARRIVAL REVEAL LAYER (ACTIVE WHEN ARRIVING FROM LOGIN BURST) -->
+    <canvas id="arrivalParticles" class="arrival-particles" aria-hidden="true"></canvas>
+    <div id="arrivalVeil" class="arrival-veil" aria-hidden="true"></div>
+    <script>
+        try {
+            var _t = JSON.parse(sessionStorage.getItem("echomind_bf_transition") || "null");
+            if (_t && _t.phase === "to-chat" && Date.now() - _t.ts < 15000) {
+                document.getElementById("arrivalVeil").classList.add("active");
+                document.body.classList.add("from-butterfly-burst");
+            }
+        } catch (e) { }
+    </script>
+
+    <div class="chat-app" id="chatApp">
+
+        <!-- SIDEBAR DRAWER BACKDROP -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <!-- FIXED / COLLAPSIBLE CHATGPT-STYLE LEFT SIDEBAR (WITH COMPACT ICON RAIL) -->
+        <aside class="sidebar" id="sidebar" aria-label="Conversations sidebar">
+            <div class="sidebar-header">
+                <a href="home.html" class="sidebar-logo" title="EchoMind AI Home">
+                    <span class="logo-mark"><i class="fa-solid fa-brain"></i></span>
+                    <span class="sidebar-brand-text">EchoMind <b>AI</b></span>
+                </a>
+
+                <button type="button" class="icon-btn sidebar-close-btn" id="closeSidebarBtn"
+                    title="Collapse / Expand sidebar (Ctrl+B)" aria-label="Toggle sidebar">
+                    <i class="fa-solid fa-table-columns"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-controls">
+                <button type="button" class="new-chat-btn" id="newChatBtn" title="New Chat">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span class="sidebar-label-text">New Chat</span>
+                </button>
+
+                <button type="button" class="icon-btn search-toggle-btn" id="searchToggleBtn"
+                    title="Search conversations" aria-label="Search conversations" aria-expanded="false">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-study-wrap" aria-label="EchoMind Workspaces">
+                <button type="button" class="study-mode-launch-btn" id="studyModeBtn" title="Study Mode">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span class="sidebar-label-text">Study Mode</span>
+                    <span class="study-pill-tag">Tutor</span>
+                </button>
+                <button type="button" class="study-mode-launch-btn kb-launch-btn" id="knowledgeCenterBtn" title="Knowledge Center">
+                    <i class="fa-solid fa-database"></i>
+                    <span class="sidebar-label-text">Knowledge Center</span>
+                    <span class="study-pill-tag">RAG</span>
+                </button>
+                <button type="button" class="study-mode-launch-btn lab-launch-btn" id="codeDataLabBtn" title="Code &amp; Data Lab">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="sidebar-label-text">Code &amp; Data Lab</span>
+                    <span class="study-pill-tag">Lab</span>
+                </button>
+                <button type="button" class="study-mode-launch-btn ws-launch-btn" id="workspaceStudioBtn" title="Workspace Studio">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span class="sidebar-label-text">Workspace Studio</span>
+                    <span class="study-pill-tag">Canvas</span>
+                </button>
+                <button type="button" class="study-mode-launch-btn sos-launch-btn" id="safetyCenterBtn" title="Safety &amp; Covert SOS">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    <span class="sidebar-label-text">Safety &amp; Covert SOS</span>
+                    <span class="study-pill-tag sos-pill-red">SOS</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-search" id="sidebarSearchWrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="chatSearchInput" placeholder="Search titles &amp; messages..."
+                    aria-label="Search conversations">
+                <button type="button" class="sidebar-search-clear" id="sidebarSearchClearBtn"
+                    aria-label="Clear search" title="Clear search" hidden>
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="conversations-section">
+                <div class="section-label">Recent Chats</div>
+                <div class="conversation-list" id="conversationList" role="list"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="privacy.html" class="sidebar-action-btn" id="privacyNavLink" title="Privacy &amp; Security">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span class="sidebar-label-text">Privacy &amp; Security</span>
+                </a>
+
+                <button type="button" class="sidebar-action-btn" id="clearAllChatsBtn" title="Clear All Chats">
+                    <i class="fa-regular fa-trash-can"></i>
+                    <span class="sidebar-label-text">Clear All Chats</span>
+                </button>
+
+                <button type="button" class="sidebar-action-btn" id="installPwaBtn" title="Install EchoMind AI App">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="sidebar-label-text">Install App</span>
+                </button>
+
+                <button type="button" class="sidebar-action-btn" id="settingsBtn" title="Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="sidebar-label-text">Settings</span>
+                </button>
+
+                <button type="button" class="sidebar-action-btn" id="helpBtn" title="Help &amp; About">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <span class="sidebar-label-text">Help &amp; About</span>
+                </button>
+
+                <div class="user-profile-row" id="userProfileRow" title="Account Profile">
+                    <div class="user-avatar" id="userAvatar" aria-hidden="true">EM</div>
+                    <div class="user-meta">
+                        <span class="user-name" id="userName">Verifying session...</span>
+                        <span class="user-status" id="userStatus">Authenticating</span>
+                    </div>
+                    <button type="button" class="icon-btn logout-btn" id="logoutBtn" title="Log out"
+                        aria-label="Log out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE OVER COSMIC STAGE -->
+        <main class="chat-main">
+            <header class="chat-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="topbar-menu-btn" id="openSidebarBtn"
+                        title="Toggle sidebar (Ctrl+B)" aria-label="Toggle conversations sidebar">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                        <span>Chats</span>
+                    </button>
+
+                    <button type="button" class="topbar-new-btn" id="topbarNewChatBtn" title="Start a new chat"
+                        aria-label="New Chat">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+
+                    <a href="home.html" class="topbar-brand" title="EchoMind AI Home">EchoMind <b>AI</b></a>
+
+                    <span class="model-badge" id="modelBadge" hidden></span>
+                    <select id="topbarModelSelect" class="topbar-model-select" aria-label="Switch local Ollama model"
+                        title="Switch active local Ollama model" hidden></select>
+
+                    <button type="button" class="network-pill" id="networkStatusPill"
+                        title="Network &amp; Offline Mode status (click to configure)">
+                        <span class="status-dot" id="networkDot"></span>
+                        <span id="networkLabel">Checking...</span>
+                    </button>
+
+                    <button type="button" class="model-pill" id="connectionPill"
+                        title="View or configure AI engine connection">
+                        <span class="status-dot" id="connectionDot"></span>
+                        <span id="connectionLabel">Checking Local AI...</span>
+                    </button>
+
+                    <button type="button" class="model-pill sys-status-btn" id="systemStatusBtn"
+                        title="Open Live System Status Dashboard">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        <span>System Status</span>
+                    </button>
+                </div>
+
+                <div class="topbar-right">
+                    <select id="chatLangSelect" class="topbar-lang-select" aria-label="Preferred Chat Language"
+                        title="Select response language (filtered to languages supported by the active model)">
+                        <option value="auto">Auto Detect</option>
+                        <option value="en">English</option>
+                    </select>
+
+                    <button type="button" class="topbar-icon-btn" id="openTranslateBtn"
+                        title="Offline Translator (Local AI)" aria-label="Open Offline Translator">
+                        <i class="fa-solid fa-language"></i>
+                    </button>
+
+                    <button type="button" class="topbar-icon-btn muted" id="voiceMuteBtn"
+                        title="Voice responses muted (click to unmute)" aria-pressed="false"
+                        aria-label="Toggle voice output mute">
+                        <i class="fa-solid fa-volume-xmark" id="voiceMuteIcon"></i>
+                    </button>
+
+                    <button type="button" class="topbar-voice-btn" id="voiceModeBtn"
+                        title="Open immersive Voice Assistant mode">
+                        <i class="fa-solid fa-wave-square"></i>
+                        <span>Voice Mode</span>
+                    </button>
+
+                    <button type="button" class="topbar-settings-link" id="topbarSettingsBtn"
+                        title="AI & Backend Settings">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </button>
+
+                    <button type="button" class="topbar-logout-link" id="topbarLogoutBtn" title="Log out"
+                        aria-label="Log out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- COMPACT ACTIVE VOICE PLAYBACK BAR -->
+            <div class="voice-playback-bar" id="voicePlaybackBar" hidden>
+                <div class="voice-playback-left">
+                    <span class="voice-playback-dot"></span>
+                    <canvas id="playbackMiniCanvas" width="180" height="30" aria-hidden="true"></canvas>
+                    <span class="voice-playback-status" id="ttsStatusText">EchoMind Speaking...</span>
+                </div>
+                <div class="voice-playback-actions">
+                    <button type="button" class="voice-pill-btn" id="ttsPauseBtn" title="Pause or resume voice">
+                        <i class="fa-solid fa-pause"></i>
+                        <span>Pause</span>
+                    </button>
+                    <button type="button" class="voice-pill-btn danger" id="ttsStopBtn" title="Stop speaking">
+                        <i class="fa-solid fa-stop"></i>
+                        <span>Stop</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HONEST BACKEND / AUTH CONNECTION STATUS BANNER -->
+            <div class="backend-banner" id="backendBanner" hidden>
+                <div class="banner-info">
+                    <i class="fa-solid fa-plug-circle-exclamation"></i>
+                    <span id="backendBannerText">No active AI or authentication backend detected.</span>
+                </div>
+                <div class="banner-actions">
+                    <a href="login.html" class="banner-link-btn" id="bannerLoginLink" hidden>Go to Login</a>
+                    <button type="button" class="banner-btn" id="bannerSettingsBtn">Configure Engine</button>
+                    <button type="button" class="banner-close-btn" id="bannerCloseBtn" aria-label="Dismiss notice"
+                        title="Dismiss notice">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SMART LEARNING MODE (STUDY MODE) WORKSPACE -->
+            <section class="study-mode-panel" id="studyModePanel" aria-label="EchoMind Study Mode" hidden>
+                <div class="study-header">
+                    <div class="study-title-wrap">
+                        <span class="study-badge"><i class="fa-solid fa-graduation-cap"></i> Smart Learning Mode</span>
+                        <h2>EchoMind Study Studio</h2>
+                    </div>
+                    <button type="button" class="study-back-btn" id="closeStudyModeBtn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Chat</span>
+                    </button>
+                </div>
+
+                <div class="study-cards-grid" id="studyCardsGrid" role="tablist" aria-label="Study tools">
+                    <button type="button" class="study-tool-card active" data-study-tab="explain" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Explain a Topic</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="notes" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-book"></i>
+                        <span>Generate Study Notes</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="quiz" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Create a Quiz</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="practice" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-dumbbell"></i>
+                        <span>Practice Questions</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="flashcards" role="tab" aria-selected="false">
+                        <i class="fa-regular fa-clone"></i>
+                        <span>Flashcards</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="exam" role="tab" aria-selected="false">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>Exam Preparation</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="docs" role="tab" aria-selected="false">
+                        <i class="fa-regular fa-file-pdf"></i>
+                        <span>Summarize Documents</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-study-tab="progress" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Learning Progress</span>
+                    </button>
+                </div>
+
+                <div class="study-error-banner" id="studyErrorBanner" hidden></div>
+
+                <!-- 1. EXPLAIN A TOPIC -->
+                <div class="study-view" id="studyExplainView" data-view="explain">
+                    <form class="study-form-row" id="studyExplainForm">
+                        <input type="text" id="studyExplainTopic" placeholder="Enter topic (e.g. Recursion, Photosynthesis, Gradient Descent)" required>
+                        <select id="studyExplainLevel" aria-label="Difficulty level">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                            <option value="High School">High School</option>
+                            <option value="First Year">1st Year Engineering</option>
+                            <option value="Second Year">2nd Year Engineering</option>
+                            <option value="Third Year">3rd Year Engineering</option>
+                            <option value="Final Year">Final Year</option>
+                        </select>
+                        <label class="study-doc-toggle" title="Include your uploaded PDF/text documents if selected">
+                            <input type="checkbox" id="studyExplainUseDocs" checked>
+                            <span>Use Docs</span>
+                        </label>
+                        <button type="submit" class="primary-btn" id="studyExplainBtn">Explain</button>
+                    </form>
+                    <div class="study-output-card" id="studyExplainOutput" hidden></div>
+                </div>
+
+                <!-- 2. SMART STUDY NOTES -->
+                <div class="study-view" id="studyNotesView" data-view="notes" hidden>
+                    <form class="study-form-row" id="studyNotesForm">
+                        <input type="text" id="studyNotesTopic" placeholder="Topic for structured notes (e.g. Binary Search Trees)" required>
+                        <select id="studyNotesLevel" aria-label="Notes depth">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                            <option value="High School">High School</option>
+                            <option value="First Year">1st Year Engineering</option>
+                            <option value="Second Year">2nd Year Engineering</option>
+                            <option value="Third Year">3rd Year Engineering</option>
+                            <option value="Final Year">Final Year</option>
+                        </select>
+                        <button type="submit" class="primary-btn" id="studyNotesBtn">Generate &amp; Save</button>
+                    </form>
+                    <div class="study-output-card" id="studyNotesOutput" hidden></div>
+                    <div class="study-subcard">
+                        <h3><i class="fa-regular fa-bookmark"></i> Saved Study Notes (<span id="savedNotesCount">0</span>)</h3>
+                        <div class="study-saved-list" id="savedNotesList"></div>
+                    </div>
+                </div>
+
+                <!-- 3. AI QUIZ GENERATOR -->
+                <div class="study-view" id="studyQuizView" data-view="quiz" hidden>
+                    <form class="study-form-row" id="studyQuizForm">
+                        <input type="text" id="studyQuizTopic" placeholder="Quiz topic (e.g. Python Loops, SQL Joins)" required>
+                        <select id="studyQuizType" aria-label="Question format">
+                            <option value="mcq">Multiple Choice</option>
+                            <option value="true_false">True or False</option>
+                            <option value="short_answer">Short Answer</option>
+                            <option value="mixed">Mixed</option>
+                        </select>
+                        <select id="studyQuizDiff" aria-label="Difficulty">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                        <select id="studyQuizCount" aria-label="Question count">
+                            <option value="3" selected>3 Qs</option>
+                            <option value="4">4 Qs</option>
+                            <option value="5">5 Qs</option>
+                        </select>
+                        <button type="submit" class="primary-btn" id="studyQuizBtn">Generate Quiz</button>
+                    </form>
+                    <div class="quiz-runner" id="quizRunnerContainer" hidden></div>
+                </div>
+
+                <!-- 4. PRACTICE QUESTIONS -->
+                <div class="study-view" id="studyPracticeView" data-view="practice" hidden>
+                    <form class="study-form-row" id="studyPracticeForm">
+                        <input type="text" id="studyPracticeTopic" placeholder="Topic for practice problems" required>
+                        <select id="studyPracticeDiff" aria-label="Difficulty">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                        <button type="submit" class="primary-btn" id="studyPracticeBtn">Create Practice Set</button>
+                    </form>
+                    <div class="study-output-card" id="studyPracticeOutput" hidden></div>
+                </div>
+
+                <!-- 4B. FLASHCARDS -->
+                <div class="study-view" id="studyFlashcardsView" data-view="flashcards" hidden>
+                    <form class="study-form-row" id="studyFlashcardsForm">
+                        <input type="text" id="studyFlashTopic" placeholder="Flashcard topic (e.g. Neural Networks, Thermodynamics)" required>
+                        <select id="studyFlashLevel" aria-label="Academic level">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                            <option value="High School">High School</option>
+                            <option value="First Year">1st Year Engineering</option>
+                            <option value="Second Year">2nd Year Engineering</option>
+                            <option value="Third Year">3rd Year Engineering</option>
+                            <option value="Final Year">Final Year</option>
+                        </select>
+                        <select id="studyFlashCount" aria-label="Card count">
+                            <option value="6">6 Cards</option>
+                            <option value="8" selected>8 Cards</option>
+                            <option value="12">12 Cards</option>
+                        </select>
+                        <button type="submit" class="primary-btn" id="studyFlashBtn">Create Flashcards</button>
+                    </form>
+                    <div class="flashcard-deck-wrap" id="flashcardDeckWrap" hidden></div>
+                </div>
+
+                <!-- 5. EXAM PREPARATION -->
+                <div class="study-view" id="studyExamView" data-view="exam" hidden>
+                    <form class="study-form-row" id="studyExamForm">
+                        <input type="text" id="studyExamSubject" placeholder="Subject (e.g. Data Structures)" required>
+                        <input type="text" id="studyExamTopic" placeholder="Core topics / syllabus" required>
+                        <input type="date" id="studyExamDate" required aria-label="Exam date">
+                        <button type="submit" class="primary-btn" id="studyExamBtn">Build Plan</button>
+                    </form>
+                    <div class="study-saved-list" id="examPlansList"></div>
+                </div>
+
+                <!-- 6. SUMMARIZE DOCUMENTS -->
+                <div class="study-view" id="studyDocsView" data-view="docs" hidden>
+                    <form class="study-form-row" id="studyDocsForm">
+                        <input type="text" id="studyDocsFocus" placeholder="Optional focus (e.g. Chapter 2 definitions, formulas)">
+                        <select id="studyDocsLevel" aria-label="Summary level">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                        <button type="submit" class="primary-btn" id="studyDocsBtn">Summarize Uploaded Docs</button>
+                    </form>
+                    <p class="study-helper-note" id="studyDocsSelectedNote">Uses documents currently uploaded in your EchoMind workspace.</p>
+                    <div class="study-output-card" id="studyDocsOutput" hidden></div>
+                </div>
+
+                <!-- 7. LEARNING PROGRESS -->
+                <div class="study-view" id="studyProgressView" data-view="progress" hidden>
+                    <div class="progress-stats-grid">
+                        <div class="prog-stat-card">
+                            <span class="prog-label">Topics Studied</span>
+                            <strong class="prog-val" id="progTopicsCount">0</strong>
+                        </div>
+                        <div class="prog-stat-card">
+                            <span class="prog-label">Quizzes Attempted</span>
+                            <strong class="prog-val" id="progQuizzesCount">0</strong>
+                        </div>
+                        <div class="prog-stat-card">
+                            <span class="prog-label">Average Quiz Score</span>
+                            <strong class="prog-val" id="progAvgScore">&mdash;</strong>
+                        </div>
+                        <div class="prog-stat-card">
+                            <span class="prog-label">Completed Study Tasks</span>
+                            <strong class="prog-val" id="progTasksDone">0 / 0</strong>
+                        </div>
+                    </div>
+
+                    <div class="progress-lists-grid">
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-triangle-exclamation"></i> Needs More Practice (&lt; 70%)</h3>
+                            <div class="study-saved-list" id="progNeedsPracticeList"></div>
+                        </div>
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-award"></i> Recent Quiz Scores</h3>
+                            <div class="study-saved-list" id="progScoresList"></div>
+                        </div>
+                        <div class="study-subcard progress-wide">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Studied Topics</h3>
+                            <div class="study-saved-list" id="progTopicsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- OFFLINE KNOWLEDGE ENGINE CENTER PANEL -->
+            <section class="study-mode-panel knowledge-panel" id="knowledgeCenterPanel" aria-label="EchoMind Offline Knowledge Center" hidden>
+                <div class="study-header">
+                    <div class="study-title-wrap">
+                        <span class="study-badge"><i class="fa-solid fa-database"></i> Local Knowledge Engine</span>
+                        <h2>Offline Knowledge Center</h2>
+                    </div>
+                    <button type="button" class="study-back-btn" id="closeKnowledgeBtn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Chat</span>
+                    </button>
+                </div>
+
+                <div class="progress-stats-grid kb-stats-strip">
+                    <div class="prog-stat-card"><span class="prog-label">Documents</span><strong class="prog-val" id="kbStatDocs">0</strong></div>
+                    <div class="prog-stat-card"><span class="prog-label">Indexed Chunks</span><strong class="prog-val" id="kbStatChunks">0</strong></div>
+                    <div class="prog-stat-card"><span class="prog-label">Local Storage</span><strong class="prog-val kb-stat-sm" id="kbStatStorage">0 MB DB</strong></div>
+                    <div class="prog-stat-card"><span class="prog-label">8 GB RAM</span><strong class="prog-val kb-stat-sm" id="kbStatRam">Checking...</strong></div>
+                    <div class="prog-stat-card"><span class="prog-label">Local AI / Embed</span><strong class="prog-val kb-stat-sm" id="kbStatModels">Checking...</strong></div>
+                </div>
+
+                <div class="study-cards-grid kb-tabs-grid" role="tablist" aria-label="Knowledge Center Tabs">
+                    <button type="button" class="study-tool-card active" data-kb-tab="search" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-magnifying-glass"></i><span>Search Knowledge</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-kb-tab="import" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-file-arrow-up"></i><span>Upload &amp; Wikipedia</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-kb-tab="database" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-server"></i><span>Index &amp; Database</span>
+                    </button>
+                </div>
+
+                <div class="study-error-banner" id="kbErrorBanner" hidden></div>
+
+                <!-- 1. SEARCH KNOWLEDGE -->
+                <div class="study-view" data-kb-view="search">
+                    <form class="study-form-row" id="kbSearchForm">
+                        <input type="text" id="kbSearchQuery" placeholder="Search offline Wikipedia, CS, math, engineering, or uploaded knowledge..." required>
+                        <select id="kbSearchCategory" aria-label="Filter category">
+                            <option value="all">All Categories</option>
+                        </select>
+                        <label class="kb-check-label">
+                            <input type="checkbox" id="kbSearchSummarize" checked>
+                            <span>AI Summary</span>
+                        </label>
+                        <button type="submit" class="primary-btn" id="kbSearchBtn">Search Local Knowledge</button>
+                    </form>
+                    <div class="study-output-card" id="kbSearchOutput" hidden></div>
+                </div>
+
+                <!-- 2. UPLOAD & WIKIPEDIA -->
+                <div class="study-view" data-kb-view="import" hidden>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-folder-plus"></i> Index Local Documents (Batch RAM-Safe)</h3>
+                        <form class="study-form-row" id="kbUploadForm">
+                            <input type="file" id="kbUploadFiles" accept=".pdf,.docx,.xlsx,.csv,.txt,.md,.html,.htm,.json,.png,.jpg,.jpeg" multiple required>
+                            <select id="kbUploadCategory" aria-label="Knowledge Category"></select>
+                            <select id="kbUploadBatchSize" aria-label="Embedding Batch Size" title="Lower batch size uses less RAM">
+                                <option value="4">Batch 4 (Low RAM)</option>
+                                <option value="8" selected>Batch 8 (Balanced)</option>
+                                <option value="16">Batch 16 (Faster)</option>
+                            </select>
+                            <button type="submit" class="primary-btn" id="kbUploadBtn">Index into Knowledge Base</button>
+                        </form>
+                        <p class="study-helper-note" id="kbUploadStatus">Supports PDF, DOCX, XLSX, CSV, TXT, MD, HTML, JSON, and OCR Images with SHA-256 duplicate protection.</p>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-book-atlas"></i> Import Local Wikipedia Dump (Offline XML / JSONL / TXT)</h3>
+                        <form class="study-form-row" id="kbWikiDumpForm">
+                            <input type="file" id="kbWikiDumpFile" accept=".xml,.jsonl,.ndjson,.txt,.md" required>
+                            <button type="submit" class="primary-btn" id="kbWikiDumpBtn">Import Local Dump</button>
+                        </form>
+                        <p class="study-helper-note">Streams articles incrementally so your 8 GB RAM stays safe, with Pause &amp; Resume support.</p>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-globe"></i> Selectable Wikipedia Starter Collections (Manual Online Download Only)</h3>
+                        <p class="study-helper-note">Downloads only when clicked with Offline Mode Lock disabled; once indexed, works 100% offline.</p>
+                        <div class="kb-packs-grid" id="kbWikiPacksGrid"></div>
+                    </div>
+                </div>
+
+                <!-- 3. INDEX & DATABASE -->
+                <div class="study-view" data-kb-view="database" hidden>
+                    <div class="kb-db-toolbar">
+                        <button type="button" class="secondary-btn" id="kbRefreshStatsBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        <button type="button" class="primary-btn" id="kbRebuildBtn"><i class="fa-solid fa-arrows-rotate"></i> Rebuild Vector Index</button>
+                    </div>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-list-check"></i> Active &amp; Recent Indexing Jobs</h3>
+                        <div class="kb-jobs-list" id="kbJobsList"></div>
+                    </div>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-layer-group"></i> Indexed Knowledge Documents</h3>
+                        <div class="study-form-row">
+                            <input type="search" id="kbDocFilterSearch" placeholder="Filter documents by title...">
+                            <select id="kbDocFilterCategory" aria-label="Filter documents category">
+                                <option value="all">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="kb-docs-list" id="kbDocsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CODE & DATA LAB WORKSPACE (PHASE 6) -->
+            <section class="study-mode-panel lab-panel" id="codeDataLabPanel" aria-label="EchoMind Code and Data Lab" hidden>
+                <div class="study-header">
+                    <div class="study-title-wrap">
+                        <span class="study-badge"><i class="fa-solid fa-chart-line"></i> Restricted Offline Lab</span>
+                        <h2>Data Analysis &amp; Coding Assistant</h2>
+                    </div>
+                    <button type="button" class="study-back-btn" id="closeLabBtn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Chat</span>
+                    </button>
+                </div>
+
+                <div class="study-cards-grid lab-tabs-grid" role="tablist" aria-label="Lab Mode Tabs">
+                    <button type="button" class="study-tool-card active" data-lab-tab="data" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-table"></i><span>CSV &amp; Excel Analysis</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-lab-tab="code" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-code"></i><span>Coding Assistant &amp; Sandbox</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-lab-tab="image" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-image"></i><span>Image Studio (Offline)</span>
+                    </button>
+                </div>
+
+                <div class="study-error-banner" id="labErrorBanner" hidden></div>
+
+                <!-- 1. DATA ANALYSIS TAB -->
+                <div class="study-view" data-lab-view="data">
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-file-csv"></i> Upload &amp; Select Dataset (.csv / .xlsx)</h3>
+                        <form class="study-form-row" id="labDatasetUploadForm">
+                            <input type="file" id="labDatasetFile" accept=".csv,.xlsx" required>
+                            <button type="submit" class="primary-btn" id="labDatasetUploadBtn">Upload CSV / XLSX</button>
+                        </form>
+                        <div class="study-form-row" style="margin-top:8px;">
+                            <select id="labDatasetSelect" aria-label="Active dataset"></select>
+                            <button type="button" class="secondary-btn" id="labExportPdfBtn"><i class="fa-solid fa-file-pdf"></i> Export PDF Report</button>
+                            <button type="button" class="secondary-btn danger" id="labDatasetDeleteBtn">Delete Dataset</button>
+                        </div>
+                    </div>
+
+                    <div class="progress-stats-grid kb-stats-strip" id="labDatasetSummaryStrip"></div>
+                    <div class="study-subcard" id="labStatsTableWrap"></div>
+
+                    <div class="lab-actions-grid">
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-broom"></i> Clean &amp; Missing Values</h3>
+                            <div class="study-form-row">
+                                <select id="labFillStrategy" aria-label="Imputation strategy">
+                                    <option value="median">Fill Numeric Missing: Median</option>
+                                    <option value="mean">Fill Numeric Missing: Mean</option>
+                                    <option value="zero">Fill Numeric Missing: Zero</option>
+                                </select>
+                                <button type="button" class="primary-btn" id="labCleanBtn">Clean Dataset</button>
+                            </div>
+                        </div>
+
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-filter"></i> Filter Rows</h3>
+                            <form class="study-form-row" id="labFilterForm">
+                                <select id="labFilterCol" aria-label="Filter column"></select>
+                                <select id="labFilterOp" aria-label="Filter operator">
+                                    <option value="contains">contains</option>
+                                    <option value="==">==</option>
+                                    <option value=">">&gt;</option>
+                                    <option value=">=">&gt;=</option>
+                                    <option value="<">&lt;</option>
+                                    <option value="<=">&lt;=</option>
+                                </select>
+                                <input type="text" id="labFilterVal" placeholder="Value..." required>
+                                <button type="submit" class="primary-btn">Filter</button>
+                            </form>
+                        </div>
+
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-layer-group"></i> Group &amp; Aggregate</h3>
+                            <form class="study-form-row" id="labGroupForm">
+                                <select id="labGroupCol" aria-label="Group by column"></select>
+                                <select id="labAggCol" aria-label="Aggregate column"></select>
+                                <select id="labAggFn" aria-label="Aggregate function">
+                                    <option value="mean">Mean</option>
+                                    <option value="sum">Sum</option>
+                                    <option value="count">Count</option>
+                                    <option value="min">Min</option>
+                                    <option value="max">Max</option>
+                                </select>
+                                <button type="submit" class="primary-btn">Aggregate</button>
+                            </form>
+                        </div>
+
+                        <div class="study-subcard">
+                            <h3><i class="fa-solid fa-chart-bar"></i> Matplotlib Chart</h3>
+                            <form class="study-form-row" id="labChartForm">
+                                <select id="labChartType" aria-label="Chart type">
+                                    <option value="bar">Bar Chart</option>
+                                    <option value="line">Line Trend</option>
+                                    <option value="hist">Histogram</option>
+                                    <option value="scatter">Scatter Plot</option>
+                                    <option value="pie">Pie Chart</option>
+                                </select>
+                                <select id="labChartX" aria-label="X column"></select>
+                                <select id="labChartY" aria-label="Y column"></select>
+                                <button type="submit" class="primary-btn">Render Chart</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="study-subcard" style="margin-top:10px;">
+                        <h3><i class="fa-solid fa-robot"></i> Ask AI Data Question (Controlled Pandas Sandbox)</h3>
+                        <form class="study-form-row" id="labDataAskForm">
+                            <input type="text" id="labDataAskInput" placeholder="e.g. Which category has the highest total revenue and what is the trend?" required>
+                            <button type="submit" class="primary-btn" id="labDataAskBtn">Analyze with Python</button>
+                        </form>
+                    </div>
+
+                    <div class="study-output-card" id="labDataResultOutput" hidden></div>
+                </div>
+
+                <!-- 2. CODING ASSISTANT TAB -->
+                <div class="study-view" data-lab-view="code" hidden>
+                    <div class="study-subcard">
+                        <div class="study-form-row">
+                            <select id="labCodeLang" aria-label="Programming language">
+                                <option value="Python">Python</option>
+                                <option value="C">C</option>
+                                <option value="C++">C++</option>
+                                <option value="Java">Java</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="HTML">HTML</option>
+                                <option value="CSS">CSS</option>
+                                <option value="SQL">SQL</option>
+                                <option value="TypeScript">TypeScript</option>
+                            </select>
+                            <select id="labCodeTask" aria-label="Coding task">
+                                <option value="generate">Generate Code</option>
+                                <option value="explain">Explain Code</option>
+                                <option value="debug">Debug &amp; Fix Error</option>
+                                <option value="improve">Improve &amp; Optimize</option>
+                                <option value="algorithm">Explain Algorithm</option>
+                                <option value="examples">Examples &amp; Output</option>
+                            </select>
+                        </div>
+                        <textarea id="labCodePrompt" class="lab-code-textarea" rows="2" placeholder="Describe what to build, explain, optimize, or debug..." style="margin-top:8px;"></textarea>
+                        <textarea id="labCodeEditor" class="lab-code-editor" rows="7" placeholder="Paste code here (Python runs in the restricted isolated offline sandbox)..." style="margin-top:8px;"></textarea>
+                        <input type="text" id="labCodeErrorInput" placeholder="Optional observed error / traceback..." style="margin-top:8px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-subtle);background:rgba(4,7,19,.85);color:#e2e8f0;">
+                        <div class="study-form-row" style="margin-top:10px;">
+                            <button type="button" class="primary-btn" id="labCodeAssistBtn">Ask Local Coding AI</button>
+                            <button type="button" class="secondary-btn" id="labRunPythonBtn"><i class="fa-solid fa-play"></i> Run in Restricted Python Sandbox</button>
+                        </div>
+                    </div>
+
+                    <div class="study-output-card" id="labSandboxOutput" hidden></div>
+                    <div class="study-output-card" id="labCodeAiOutput" hidden></div>
+                </div>
+
+                <!-- 3. LOCAL IMAGE STUDIO TAB (PHASE 7) -->
+                <div class="study-view" data-lab-view="image" hidden>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-microchip"></i> Hardware Compatibility &amp; Local Engine Status</h3>
+                        <p class="study-helper-note" id="labImgHwNote">Checking local hardware and offline image runtimes...</p>
+                        <div class="gen-file-meta" id="labImgBadges" style="margin-top:6px;"></div>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Local Text-to-Image Generator</h3>
+                        <form id="labImgForm" style="display:flex;flex-direction:column;gap:8px;">
+                            <textarea id="labImgPrompt" class="lab-code-textarea" rows="2" placeholder="Describe the image to generate locally..." required></textarea>
+                            <div class="study-form-row">
+                                <select id="labImgDimensions" aria-label="Image dimensions">
+                                    <option value="512x512">Square (512 x 512)</option>
+                                    <option value="768x512">Landscape (768 x 512)</option>
+                                    <option value="512x768">Portrait (512 x 768)</option>
+                                    <option value="640x640">Medium (640 x 640)</option>
+                                </select>
+                                <select id="labImgVariations" aria-label="Image variations">
+                                    <option value="1">1 Variation</option>
+                                    <option value="2">2 Variations</option>
+                                </select>
+                                <button type="submit" class="primary-btn" id="labImgGenerateBtn">Generate Locally</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-regular fa-images"></i> Saved Local Images</h3>
+                        <div class="lab-actions-grid" id="labImgGallery"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WORKSPACE STUDIO PANEL (PHASE 8: CUSTOM ASSISTANTS, PROJECTS, CANVAS) -->
+            <section class="study-mode-panel ws-panel" id="workspaceStudioPanel" aria-label="EchoMind Workspace Studio" hidden>
+                <div class="study-mode-header">
+                    <div class="study-title-group">
+                        <span class="study-badge"><i class="fa-solid fa-layer-group"></i> Workspace Studio</span>
+                        <h2>Custom AI Assistants, Project Workspaces &amp; Canvas</h2>
+                    </div>
+                    <button type="button" class="icon-btn" id="closeWorkspaceStudioBtn" title="Back to Chat" aria-label="Close Workspace Studio">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="study-cards-grid lab-tabs-grid" id="wsTabsGrid" role="tablist" aria-label="Workspace Studio tabs">
+                    <button type="button" class="study-tool-card active" data-ws-tab="assistants" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>Custom Assistants</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-ws-tab="projects" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Project Workspaces</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-ws-tab="canvas" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                        <span>Canvas Studio</span>
+                    </button>
+                </div>
+
+                <div class="study-error-banner" id="wsErrorBanner" hidden></div>
+                <div class="study-subcard ws-status-banner" id="wsStatusBanner" hidden></div>
+
+                <!-- 1. CUSTOM ASSISTANTS -->
+                <div class="study-view" data-view="assistants">
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-wand-sparkles"></i> Local Specialised Assistants</h3>
+                        <div class="ws-cards-grid" id="wsAssistantsList"></div>
+                    </div>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-plus"></i> Create / Configure Custom Assistant</h3>
+                        <form id="wsAssistantForm" class="ws-form-stack">
+                            <input type="hidden" id="wsAssistantEditId">
+                            <div class="study-form-row">
+                                <input type="text" id="wsAssistantName" placeholder="Assistant Name (e.g. DSA Coach)" required>
+                                <select id="wsAssistantModel" aria-label="Preferred local model"></select>
+                            </div>
+                            <input type="text" id="wsAssistantDesc" placeholder="Short description (optional)">
+                            <textarea id="wsAssistantInstructions" class="lab-code-textarea" rows="3" placeholder="System instructions (how this assistant behaves, tone, format)..." required></textarea>
+                            <div>
+                                <div class="study-helper-note" style="margin-bottom:6px;">Bind Uploaded Knowledge Documents (optional):</div>
+                                <div class="ws-docs-checklist" id="wsAssistantDocsChecklist"></div>
+                            </div>
+                            <div class="study-output-actions">
+                                <button type="submit" class="primary-btn" id="wsAssistantSaveBtn">Save Assistant</button>
+                                <button type="button" class="voice-pill-btn" id="wsAssistantCancelEditBtn" hidden>Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2. PROJECT WORKSPACES -->
+                <div class="study-view" data-view="projects" hidden>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-folder-plus"></i> Create / Edit Project Workspace</h3>
+                        <form id="wsProjectForm" class="ws-form-stack">
+                            <input type="hidden" id="wsProjectEditId">
+                            <div class="study-form-row">
+                                <input type="text" id="wsProjectName" placeholder="Project Name (e.g. Final Year ML Capstone)" required>
+                                <select id="wsProjectModel" aria-label="Project preferred model"></select>
+                            </div>
+                            <input type="text" id="wsProjectDesc" placeholder="Brief project summary (optional)">
+                            <textarea id="wsProjectInstructions" class="lab-code-textarea" rows="3" placeholder="Project instructions applied to every chat inside this project..."></textarea>
+                            <div>
+                                <div class="study-helper-note" style="margin-bottom:6px;">Project Documents (automatically included in project chats):</div>
+                                <div class="ws-docs-checklist" id="wsProjectDocsChecklist"></div>
+                            </div>
+                            <div class="study-output-actions">
+                                <button type="submit" class="primary-btn" id="wsProjectSaveBtn">Create Project</button>
+                                <button type="button" class="voice-pill-btn" id="wsProjectCancelEditBtn" hidden>Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-briefcase"></i> Your Local Projects</h3>
+                        <div class="ws-cards-grid" id="wsProjectsList"></div>
+                    </div>
+                    <div class="study-subcard" id="wsProjectChatsBox" hidden>
+                        <div class="study-output-head">
+                            <h3 id="wsProjectChatsTitle">Project Conversations</h3>
+                            <button type="button" class="voice-pill-btn" id="wsProjectNewChatBtn">New Project Chat</button>
+                        </div>
+                        <div class="study-form-row" style="margin-bottom:10px;">
+                            <input type="search" id="wsProjectChatSearch" placeholder="Search conversations in this project...">
+                        </div>
+                        <div class="study-saved-list" id="wsProjectChatsList"></div>
+                    </div>
+                </div>
+
+                <!-- 3. CANVAS WRITING & CODE WORKSPACE -->
+                <div class="study-view" data-view="canvas" hidden>
+                    <div class="ws-canvas-layout">
+                        <div class="study-subcard ws-canvas-sidebar">
+                            <div class="study-output-head">
+                                <h3><i class="fa-regular fa-file-lines"></i> Drafts</h3>
+                                <button type="button" class="voice-pill-btn" id="wsCanvasNewBtn">+ New</button>
+                            </div>
+                            <div class="study-saved-list" id="wsCanvasSavedList"></div>
+                        </div>
+                        <div class="study-subcard ws-canvas-main">
+                            <input type="hidden" id="wsCanvasDocId">
+                            <div class="study-form-row">
+                                <input type="text" id="wsCanvasTitle" placeholder="Document Title (e.g. Project Proposal Draft)">
+                                <select id="wsCanvasType" aria-label="Canvas mode">
+                                    <option value="document">Document</option>
+                                    <option value="code">Code</option>
+                                </select>
+                                <select id="wsCanvasLang" aria-label="Content language">
+                                    <option value="markdown">Markdown / Text</option>
+                                    <option value="python">Python</option>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="html">HTML</option>
+                                    <option value="css">CSS</option>
+                                    <option value="sql">SQL</option>
+                                    <option value="c">C</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="java">Java</option>
+                                </select>
+                                <select id="wsCanvasProjectSelect" aria-label="Link project">
+                                    <option value="">No Linked Project</option>
+                                </select>
+                            </div>
+                            <div class="ws-canvas-toolbar">
+                                <input type="text" id="wsCanvasAiPrompt" placeholder="Optional AI edit instruction (e.g. make tone academic, or generate merge sort)...">
+                                <button type="button" class="voice-pill-btn" data-canvas-action="rewrite">Rewrite</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-action="grammar">Fix Grammar</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-action="summarize">Summarize</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-action="expand">Expand</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-action="generate_code">Generate Code</button>
+                                <button type="button" class="voice-pill-btn" id="wsCanvasUndoBtn" hidden>Undo AI</button>
+                            </div>
+                            <textarea id="wsCanvasEditor" class="lab-code-editor ws-canvas-textarea" rows="13" placeholder="Write, paste, or select a specific paragraph/section to edit with local AI..."></textarea>
+                            <div class="study-output-actions" style="margin-top:10px;">
+                                <button type="button" class="primary-btn" id="wsCanvasSaveBtn">Save Draft</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-export="pdf">Export PDF</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-export="docx">Export DOCX</button>
+                                <button type="button" class="voice-pill-btn" data-canvas-export="md">Export .MD</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WOMEN'S SAFETY & COVERT SOS DASHBOARD PANEL -->
+            <section class="study-mode-panel sos-panel" id="safetyCenterPanel" aria-label="EchoMind Safety & Covert SOS Dashboard" hidden>
+                <div class="study-mode-header">
+                    <div class="study-title-group">
+                        <span class="study-badge sos-badge-red"><i class="fa-solid fa-shield-heart"></i> Safety &amp; Covert SOS</span>
+                        <h2>Women&rsquo;s Safety Dashboard (100% Offline-First)</h2>
+                    </div>
+                    <button type="button" class="icon-btn" id="closeSafetyBtn" title="Back to Chat" aria-label="Close Safety Center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="study-cards-grid sos-tabs-grid" id="sosTabsGrid" role="tablist" aria-label="Safety Center tabs">
+                    <button type="button" class="study-tool-card active" data-sos-tab="overview" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>Overview &amp; Alarm</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-sos-tab="contacts" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-address-book"></i>
+                        <span>Contacts &amp; Channels</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-sos-tab="timer" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        <span>Safety Timer</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-sos-tab="assistant" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                        <span>Safety Assistant</span>
+                    </button>
+                    <button type="button" class="study-tool-card" data-sos-tab="history" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>History &amp; Wearable</span>
+                    </button>
+                </div>
+
+                <div class="study-error-banner" id="sosErrorBanner" hidden></div>
+                <div class="study-subcard ws-status-banner" id="sosInfoBanner" hidden></div>
+
+                <!-- 1. OVERVIEW, LOCATION & LOCAL ALARM -->
+                <div class="study-view" data-sos-view="overview">
+                    <div class="ws-cards-grid">
+                        <div class="study-subcard">
+                            <div class="study-output-head">
+                                <h3><i class="fa-solid fa-location-dot"></i> Offline Location Status</h3>
+                                <span class="study-pill-tag" id="sosLocStatusBadge">Checking...</span>
+                            </div>
+                            <p class="ws-item-desc" id="sosLocCoordsText">Location permission requested only when capturing or activating SOS. Laptop browsers may lack GPS hardware; missing coordinates are never fabricated.</p>
+                            <div class="study-output-actions" style="margin-top:8px;">
+                                <button type="button" class="voice-pill-btn" id="sosCaptureLocBtn">Refresh Location</button>
+                                <button type="button" class="voice-pill-btn" id="sosRunSafeTestBtn">Run Safe Test (No Send)</button>
+                            </div>
+                        </div>
+
+                        <div class="study-subcard">
+                            <div class="study-output-head">
+                                <h3><i class="fa-solid fa-volume-high"></i> Optional Local Alarm</h3>
+                                <span class="study-pill-tag sos-alarm-pill" id="sosAlarmStatusLabel">Silent / Disarmed</span>
+                            </div>
+                            <p class="study-helper-note">Covert SOS remains completely silent by default so nearby attackers are not alerted. Start local siren only if you intentionally want loud attention.</p>
+                            <div class="study-form-row" style="margin-top:8px;">
+                                <select id="sosAlarmSound" aria-label="Alarm sound">
+                                    <option value="pulse">Pulse Beep (Local Synth)</option>
+                                    <option value="siren">Emergency Siren</option>
+                                    <option value="chime">High Alert Tone</option>
+                                </select>
+                                <label class="study-doc-toggle" style="flex:1;">
+                                    <span>Vol</span>
+                                    <input type="range" id="sosAlarmVolume" min="5" max="100" value="75">
+                                </label>
+                            </div>
+                            <div class="study-output-actions" style="margin-top:10px;">
+                                <button type="button" class="voice-pill-btn danger" id="sosAlarmStartBtn">Start Siren</button>
+                                <button type="button" class="voice-pill-btn" id="sosAlarmStopBtn" disabled>Stop Siren</button>
+                                <button type="button" class="voice-pill-btn" id="sosAlarmSilentBtn">Silent Mode</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-subcard" id="sosLiveDeliveryCard" style="margin-top:12px;">
+                        <div class="study-output-head">
+                            <h3><i class="fa-solid fa-signal"></i> Emergency Alert Delivery Pipeline</h3>
+                            <span class="study-pill-tag" id="sosDeliveryStageBadge">Standby</span>
+                        </div>
+                        <div class="sos-pipeline-strip" id="sosPipelineSteps">
+                            <span class="sos-step-chip">SOS Activated</span>
+                            <span class="sos-step-chip">Location Captured</span>
+                            <span class="sos-step-chip">Sending Alert</span>
+                            <span class="sos-step-chip">Message Submitted / Saved Locally</span>
+                        </div>
+                        <p class="ws-item-desc" id="sosDeliverySummaryText" style="margin-top:8px;">Configure an Android SMS Gateway or USB GSM modem in Contacts &amp; Channels for real SIM alerts, or trigger SOS to log locally.</p>
+                        <div class="ws-item-meta" id="sosDeliveryContactsMeta" style="margin-top:4px;"></div>
+                        <div class="study-saved-list" id="sosPerContactStatusList" hidden style="margin-top:8px;"></div>
+                    </div>
+                </div>
+
+                <!-- 2. EMERGENCY CONTACTS & ALERT CHANNELS -->
+                <div class="study-view" data-sos-view="contacts" hidden>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-user-plus"></i> Trusted Emergency Contacts (Stored Locally)</h3>
+                        <form id="sosContactForm" class="ws-form-stack">
+                            <input type="hidden" id="sosContactEditId">
+                            <div class="study-form-row">
+                                <input type="text" id="sosContactName" placeholder="Trusted Contact Name" required>
+                                <input type="text" id="sosContactPhone" placeholder="Phone Number or Local Device Handle" required>
+                                <input type="text" id="sosContactRel" placeholder="Relationship (e.g. Sister, Parent)">
+                            </div>
+                            <div class="study-form-row">
+                                <select id="sosContactChannel" aria-label="Channel preference">
+                                    <option value="sms_device" selected>Connected Android / GSM SMS</option>
+                                    <option value="local_relay">Local LAN Device Relay</option>
+                                    <option value="none">Local Record Only</option>
+                                </select>
+                                <select id="sosContactPriority" aria-label="Contact priority">
+                                    <option value="1">Priority 1 (Highest)</option>
+                                    <option value="2">Priority 2</option>
+                                    <option value="3">Priority 3</option>
+                                    <option value="4">Priority 4</option>
+                                    <option value="5">Priority 5</option>
+                                </select>
+                                <input type="text" id="sosContactNotes" placeholder="Notes / safe code word (optional)">
+                            </div>
+                            <div class="study-form-row">
+                                <label class="study-doc-toggle">
+                                    <input type="checkbox" id="sosContactSelectedChk" checked>
+                                    <span>Include this contact in SOS alerts</span>
+                                </label>
+                            </div>
+                            <div class="study-output-actions">
+                                <button type="submit" class="primary-btn" id="sosContactSaveBtn">Add Contact</button>
+                                <button type="button" class="voice-pill-btn" id="sosContactCancelEditBtn" hidden>Cancel Edit</button>
+                            </div>
+                        </form>
+                        <div class="study-saved-list" id="sosContactsList" style="margin-top:10px;"></div>
+                    </div>
+
+                    <div class="study-subcard" id="sosCommsStatusCard">
+                        <div class="study-output-head">
+                            <h3><i class="fa-solid fa-signal"></i> Communication Status</h3>
+                            <button type="button" class="voice-pill-btn" id="sosRefreshCommsBtn">Refresh Status</button>
+                        </div>
+                        <div class="study-helper-note" id="sosCommsUnconfiguredNotice" hidden style="margin-top:6px;color:#fbbf24;font-weight:600;"></div>
+                        <div class="sys-status-grid" style="margin-top:8px;">
+                            <div class="sys-status-card">
+                                <span class="sys-status-label">SMS Gateway</span>
+                                <strong class="sys-status-val" id="sosCardSmsGw">Checking...</strong>
+                            </div>
+                            <div class="sys-status-card">
+                                <span class="sys-status-label">GSM Device</span>
+                                <strong class="sys-status-val" id="sosCardGsmDev">Checking...</strong>
+                            </div>
+                            <div class="sys-status-card">
+                                <span class="sys-status-label">Local Relay</span>
+                                <strong class="sys-status-val" id="sosCardLocalRelay">Checking...</strong>
+                            </div>
+                            <div class="sys-status-card">
+                                <span class="sys-status-label">Last Transmission Attempt</span>
+                                <strong class="sys-status-val" id="sosCardLastAttempt">None yet</strong>
+                            </div>
+                            <div class="sys-status-card">
+                                <span class="sys-status-label">Last Transmission Result</span>
+                                <strong class="sys-status-val" id="sosCardLastResult">No attempt recorded</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-tower-broadcast"></i> Alert Payload &amp; Modular Channel Configuration</h3>
+                        <form id="sosSettingsForm" class="ws-form-stack">
+                            <div class="study-form-row">
+                                <input type="text" id="sosEmergencyIdent" placeholder="Your Emergency Identifier (e.g. Name / ID)">
+                                <label class="study-doc-toggle">
+                                    <input type="checkbox" id="sosSilentDefaultChk" checked>
+                                    <span>Silent Covert Default</span>
+                                </label>
+                            </div>
+                            <textarea id="sosEmergencyMessage" class="lab-code-textarea" rows="2" placeholder="Emergency alert message..."></textarea>
+                            <div class="study-form-row">
+                                <select id="sosGatewayMode" aria-label="SMS gateway mode">
+                                    <option value="android_http">Android Phone Gateway (Termux / Hotspot / USB)</option>
+                                    <option value="traccar_http">Android Traccar SMS Gateway APK</option>
+                                    <option value="usb_gsm_com">Windows USB GSM Modem (COM Port)</option>
+                                    <option value="none">No External SMS Gateway (Local Only)</option>
+                                </select>
+                                <input type="text" id="sosSmsBridgeEndpoint" placeholder="http://192.168.43.1:8082 or http://127.0.0.1:8082 or COM3">
+                                <input type="password" id="sosSmsBridgeToken" autocomplete="off" placeholder="Gateway Auth Token (optional)">
+                            </div>
+                            <div class="study-form-row">
+                                <input type="url" id="sosRelayEndpoint" placeholder="Optional Trusted LAN JSON Relay URL (e.g. http://192.168.1.20:9100/sos)">
+                            </div>
+                            <p class="study-helper-note">Real SIM SMS requires either an Android phone running an SMS gateway on Hotspot/Wi-Fi/USB (<code>android_gateway/termux_sms_gateway.py</code> or Traccar SMS Gateway) or a USB GSM modem. Never fakes delivery if unreachable.</p>
+                            <div class="study-output-actions">
+                                <button type="submit" class="primary-btn">Save Alert Configuration</button>
+                                <button type="button" class="voice-pill-btn" id="sosProbeGatewayBtn">Check Gateway Connection</button>
+                                <button type="button" class="voice-pill-btn" id="sosScanDevicesBtn">Scan USB / Android Devices</button>
+                            </div>
+                            <div id="sosGatewayProbeStatus" class="study-helper-note" hidden></div>
+                        </form>
+                    </div>
+
+                    <div class="study-subcard" id="sosDemoTestCard">
+                        <h3><i class="fa-solid fa-vial-circle-check"></i> Demo Test SMS (Real Device Check &bull; Labeled Test)</h3>
+                        <p class="study-helper-note">Sends a clearly labeled <code>[TEST ALERT - ECHOMIND DEMO]</code> SMS with real available coordinates to one test number via your configured Android phone or GSM modem, showing exact text &amp; device response.</p>
+                        <div class="study-form-row">
+                            <select id="sosTestSmsContactSelect" aria-label="Choose saved contact">
+                                <option value="">Enter Phone Below / Priority 1 Contact</option>
+                            </select>
+                            <input type="text" id="sosTestSmsPhone" placeholder="Test phone number (e.g. +919876543210)">
+                            <button type="button" class="primary-btn" id="sosSendTestSmsBtn">Send Test SMS</button>
+                            <button type="button" class="voice-pill-btn" id="sosViewLogsBtn">View Local SMS Debug Logs</button>
+                        </div>
+                        <div class="study-output-card" id="sosTestSmsResultBox" hidden style="margin-top:10px;"></div>
+                        <pre class="lab-sandbox-pre" id="sosDebugLogsBox" hidden style="margin-top:8px;max-height:220px;overflow:auto;"></pre>
+                    </div>
+                </div>
+
+                <!-- 3. SAFETY TIMER -->
+                <div class="study-view" data-sos-view="timer" hidden>
+                    <div class="study-subcard" id="sosActiveTimerCard" hidden>
+                        <div class="study-output-head">
+                            <h3><i class="fa-solid fa-stopwatch"></i> <span id="sosActiveTimerLabel">Safe Journey Timer</span></h3>
+                            <span class="study-pill-tag sos-badge-alert" id="sosActiveTimerRemain">00:00</span>
+                        </div>
+                        <p class="ws-item-desc">If this timer reaches 00:00 without you confirming safe, Covert SOS triggers automatically.</p>
+                        <div class="study-output-actions" style="margin-top:10px;">
+                            <button type="button" class="primary-btn" id="sosTimerSafeBtn">Confirm Safe</button>
+                            <button type="button" class="voice-pill-btn" id="sosTimerExtendBtn">Extend +5 min</button>
+                            <button type="button" class="voice-pill-btn danger" id="sosTimerCancelBtn">Cancel Timer</button>
+                        </div>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-regular fa-clock"></i> Start Travel / Check-In Safety Timer</h3>
+                        <form id="sosTimerForm" class="ws-form-stack">
+                            <div class="study-form-row">
+                                <input type="text" id="sosTimerLabel" placeholder="Situation label (e.g. Cab Ride Home)" value="Safe Journey Timer">
+                                <input type="number" id="sosTimerMinutes" min="0.5" max="720" step="0.5" value="15" aria-label="Duration in minutes">
+                                <button type="submit" class="primary-btn" id="sosTimerStartBtn">Start Safety Timer</button>
+                            </div>
+                            <div class="study-output-actions">
+                                <button type="button" class="voice-pill-btn" data-timer-preset="5">5 min</button>
+                                <button type="button" class="voice-pill-btn" data-timer-preset="15">15 min</button>
+                                <button type="button" class="voice-pill-btn" data-timer-preset="30">30 min</button>
+                                <button type="button" class="voice-pill-btn" data-timer-preset="60">60 min</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 4. OFFLINE WOMEN'S SAFETY ASSISTANT -->
+                <div class="study-view" data-sos-view="assistant" hidden>
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-bolt"></i> Immediate Built-In Safety Guidance (Works Even If AI Is Stopped)</h3>
+                        <div class="ws-cards-grid" id="sosProtocolsGrid"></div>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-comment-medical"></i> Ask Local Offline Safety Assistant (Ollama)</h3>
+                        <form id="sosAssistantForm" class="ws-form-stack">
+                            <textarea id="sosAssistantInput" class="lab-code-textarea" rows="2" placeholder="Ask calmly for a safety plan, handling blackmail/threats, preserving evidence, or safe exit steps..."></textarea>
+                            <div class="study-output-actions">
+                                <button type="submit" class="primary-btn" id="sosAssistantAskBtn">Get Calm Guidance</button>
+                            </div>
+                        </form>
+                        <div class="study-output-card" id="sosAssistantOutput" hidden style="margin-top:10px;"></div>
+                    </div>
+                </div>
+
+                <!-- 5. LOCAL HISTORY & FUTURE WEARABLE -->
+                <div class="study-view" data-sos-view="history" hidden>
+                    <div class="study-subcard">
+                        <div class="study-output-head">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> Local Emergency Event History</h3>
+                            <button type="button" class="voice-pill-btn danger" id="sosClearHistoryBtn">Clear History</button>
+                        </div>
+                        <div class="study-saved-list" id="sosHistoryList"></div>
+                    </div>
+
+                    <div class="study-subcard">
+                        <h3><i class="fa-solid fa-microchip"></i> Future Independent Wearable Device Architecture</h3>
+                        <div id="sosWearableStatusBox"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTRAL WELCOME GREETING & SUGGESTIONS -->
+            <section class="welcome-stage" id="welcomeStage" aria-label="Welcome greeting and suggestions">
+                <div class="welcome-top">
+                    <div class="welcome-emblem" aria-hidden="true">
+                        <span class="welcome-emblem-ring"></span>
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h1 id="welcomeHeading">How can I help you today?</h1>
+                    <p class="welcome-subtitle" id="welcomeSubtitle">100% offline local intelligence powered by Ollama.</p>
+                </div>
+
+                <div class="prompt-grid" id="suggestedPrompts">
+                    <button type="button" class="prompt-card" data-prompt="Explain a difficult concept in simple words.">
+                        <span class="prompt-icon cyan"><i class="fa-solid fa-book-open"></i></span>
+                        <span class="prompt-copy">
+                            <span class="prompt-title">Explain a concept</span>
+                            <span class="prompt-hint">Clear, step-by-step explanations</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="prompt-card" data-prompt="Help me write and debug code.">
+                        <span class="prompt-icon blue"><i class="fa-solid fa-code"></i></span>
+                        <span class="prompt-copy">
+                            <span class="prompt-title">Help me write code</span>
+                            <span class="prompt-hint">Python, C, JavaScript &amp; debugging</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="prompt-card" data-prompt="Analyze my uploaded document and summarize key points.">
+                        <span class="prompt-icon violet"><i class="fa-regular fa-file-lines"></i></span>
+                        <span class="prompt-copy">
+                            <span class="prompt-title">Analyze a document</span>
+                            <span class="prompt-hint">Summarize PDF, DOCX, CSV or notes</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="prompt-card" data-prompt="Prepare structured study notes on Artificial Intelligence.">
+                        <span class="prompt-icon magenta"><i class="fa-solid fa-graduation-cap"></i></span>
+                        <span class="prompt-copy">
+                            <span class="prompt-title">Prepare study notes</span>
+                            <span class="prompt-hint">Exam revision, examples &amp; Q&amp;A</span>
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- READABLE CONVERSATION STREAM (TRANSITIONS IN WHEN CONVERSATION STARTS) -->
+            <div class="chat-scroll" id="chatScroll">
+                <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
+            </div>
+
+            <button type="button" class="scroll-bottom-btn" id="scrollBottomBtn" title="Scroll to latest message"
+                aria-label="Scroll to latest message" hidden>
+                <i class="fa-solid fa-arrow-down"></i>
+            </button>
+
+            <!-- COMPACT FLOATING COVERT SOS TRIGGER & DISCREET STATUS -->
+            <div class="floating-sos-dock" id="floatingSosDock">
+                <div class="sos-covert-strip" id="covertSosStatusStrip" hidden>
+                    <span class="sos-covert-dot"></span>
+                    <span id="covertSosStatusText">Covert Mode Active</span>
+                    <button type="button" id="covertSosDismissBtn" aria-label="Dismiss status">&times;</button>
+                </div>
+                <button type="button" class="floating-timer-pill" id="floatingTimerPill" hidden title="Active Safety Timer (click to manage)">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <span id="floatingTimerText">Timer 00:00</span>
+                </button>
+                <button type="button" class="floating-sos-btn" id="floatingSosBtn" title="Covert SOS (5-second cancellable countdown)" aria-label="Trigger 5-second Covert SOS countdown">
+                    <span class="sos-btn-pulse"></span>
+                    <i class="fa-solid fa-shield-heart"></i>
+                    <span>SOS</span>
+                </button>
+            </div>
+
+            <!-- MAIN GLASSMORPHISM CHAT INPUT BAR (EXACT CENTRAL RED-BOX PLACEMENT INITIALLY -> BOTTOM IN CONVERSATION) -->
+            <div class="composer-dock" id="composerDock">
+                <div class="ws-active-bar" id="activeWorkspaceBar" hidden>
+                    <span class="ws-active-chip" id="activeAssistantChip" hidden>
+                        <i class="fa-solid fa-robot"></i>
+                        <span id="activeAssistantChipName"></span>
+                        <button type="button" id="clearActiveAssistantBtn" aria-label="Clear active assistant">&times;</button>
+                    </span>
+                    <span class="ws-active-chip ws-proj-chip" id="activeProjectChip" hidden>
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span id="activeProjectChipName"></span>
+                        <button type="button" id="clearActiveProjectBtn" aria-label="Clear active project">&times;</button>
+                    </span>
+                </div>
+                <div class="document-tray" id="documentTray" hidden>
+                    <div class="doc-cards-list" id="docCardsList"></div>
+                    <div class="doc-quick-prompts" id="docQuickPrompts" hidden>
+                        <button type="button" class="doc-chip-btn" data-doc-prompt="Summarize the selected document(s) clearly.">Summarize</button>
+                        <button type="button" class="doc-chip-btn" data-doc-prompt="Extract key facts, dates, metrics, and action items from the selected document(s).">Extract Key Info</button>
+                        <button type="button" class="doc-chip-btn" id="compareDocsChip" data-doc-prompt="Compare the selected documents side by side, listing similarities and key differences." hidden>Compare Documents</button>
+                        <button type="button" class="doc-chip-btn" data-doc-prompt="Generate exam revision notes from the selected document(s).">Study Notes</button>
+                    </div>
+                </div>
+
+                <div class="listening-bar" id="listeningBar" hidden>
+                    <div class="listening-bar-top">
+                        <div class="listening-indicator">
+                            <span class="listening-dot"></span>
+                            <canvas id="inlineWaveCanvas" width="84" height="24" aria-hidden="true"></canvas>
+                            <span class="listening-status-text" id="listeningStatusText">Listening...</span>
+                        </div>
+                        <button type="button" class="listening-stop-btn" id="stopInlineMicBtn"
+                            title="Stop listening" aria-label="Stop listening">
+                            <i class="fa-solid fa-stop"></i>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                    <div class="listening-interim" id="listeningInterimText" hidden></div>
+                </div>
+
+                <div class="attachment-preview" id="attachmentPreview" hidden>
+                    <i class="fa-regular fa-file-code"></i>
+                    <span class="attachment-name" id="attachmentName"></span>
+                    <button type="button" class="attachment-remove" id="attachmentRemoveBtn"
+                        aria-label="Remove attached file">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="chat-mode-strip" id="chatModeStrip" role="group" aria-label="AI Intelligence Mode">
+                    <button type="button" class="chat-mode-pill active" data-chat-mode="smart_chat" title="Natural everyday chat &amp; explanations">Smart Chat</button>
+                    <button type="button" class="chat-mode-pill" data-chat-mode="deep_think" title="Structured reasoning, math &amp; analysis">Deep Think</button>
+                    <button type="button" class="chat-mode-pill" data-chat-mode="study" title="Engineering notes, CS &amp; exam prep">Study</button>
+                    <button type="button" class="chat-mode-pill" data-chat-mode="coding" title="Code generation &amp; debugging">Coding</button>
+                    <button type="button" class="chat-mode-pill" data-chat-mode="emotional" title="Empathetic listening &amp; wellbeing support">Emotional</button>
+                    <button type="button" class="chat-mode-pill" data-chat-mode="document" title="Grounded answers from local docs &amp; knowledge">Document</button>
+                </div>
+
+                <form class="composer-box" id="chatForm">
+                    <input type="file" id="fileAttachInput"
+                        accept=".pdf,.docx,.xlsx,.txt,.md,.json,.csv,.png,.jpg,.jpeg,.webp,.bmp,.py,.js,.ts,.tsx,.jsx,.html,.css,.xml,.yaml,.yml,.log"
+                        multiple hidden>
+
+                    <button type="button" class="composer-icon-btn attach-btn" id="attachBtn"
+                        title="Upload PDF, DOCX, XLSX, CSV, TXT, JSON, or Images" aria-label="Upload documents or images">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
+
+                    <textarea id="chatInput" rows="1" placeholder="Ask EchoMind anything..."
+                        aria-label="Message EchoMind AI" autofocus></textarea>
+
+                    <div class="composer-actions">
+                        <button type="button" class="composer-icon-btn voice-btn" id="voiceBtn" title="Voice input (click to speak)"
+                            aria-label="Start voice input">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+
+                        <button type="submit" class="send-btn" id="sendBtn" title="Send message"
+                            aria-label="Send message" disabled>
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <p class="composer-footnote">
+                    Enter to send &bull; Shift + Enter for new line &bull; Powered strictly by your configured AI
+                    backend.
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ENGINE & MEMORY SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-modal settings-modal-wide">
+            <div class="settings-header">
+                <h2 id="settingsTitle">Settings &amp; Memory</h2>
+                <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" class="settings-tab active" id="engineTabBtn" role="tab" aria-selected="true"
+                    aria-controls="engineSettingsPanel">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>AI Engine &amp; Language</span>
+                </button>
+                <button type="button" class="settings-tab" id="memoryTabBtn" role="tab" aria-selected="false"
+                    aria-controls="memorySettingsPanel">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Memory &amp; Personalization</span>
+                </button>
+            </div>
+
+            <div id="engineSettingsPanel" role="tabpanel" aria-labelledby="engineTabBtn">
+                <div class="memory-toggle-card offline-toggle-card">
+                    <div class="memory-toggle-copy">
+                        <span class="memory-toggle-title">Fully Offline Mode</span>
+                        <span class="memory-toggle-desc">Enforce strict local-only execution: local Ollama LLM, local SQLite memory/auth, local voice SAPI, cached UI assets, and zero external requests.</span>
+                    </div>
+                    <label class="switch-control" aria-label="Toggle Fully Offline Mode">
+                        <input type="checkbox" id="offlineModeToggle">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="hardware-card" id="hardwareSpecCard">
+                    <div class="hardware-card-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <span><i class="fa-solid fa-microchip"></i> Device Hardware &amp; Model Guide</span>
+                        <button type="button" class="secondary-btn" id="unloadModelsBtn" style="padding:4px 9px;font-size:11.5px;">Free Model RAM</button>
+                    </div>
+                    <div class="hardware-specs" id="hardwareSpecsSummary">Inspecting CPU, RAM &amp; GPU...</div>
+                    <div class="hardware-recommend" id="hardwareRecommendText"></div>
+                    <div class="setup-guide-box" id="runningModelsStatus" hidden style="margin-top:6px;"></div>
+                    <div class="setup-guide-box" id="setupGuideBox" hidden></div>
+                </div>
+
+                <form id="settingsForm" class="settings-form">
+                    <div class="setting-field">
+                        <label for="engineMode">Connection Mode</label>
+                        <select id="engineMode" name="engineMode">
+                            <option value="backend">Python FastAPI Backend (/api/chat)</option>
+                            <option value="ollama">Direct Local Ollama REST (/api/chat)</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="apiBaseInput">Backend / Ollama URL</label>
+                        <input type="url" id="apiBaseInput" placeholder="Same-origin blank, or http://127.0.0.1:8000">
+                        <small>Examples: <code>http://127.0.0.1:8000</code> (FastAPI) or
+                            <code>http://127.0.0.1:11434</code> (Ollama)</small>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="installedModelSelect">Select Installed Local Model</label>
+                        <select id="installedModelSelect" name="installedModel">
+                            <option value="">Auto-Select Best Local Model</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="modelNameInput">Configured Model Name (Override)</label>
+                        <input type="text" id="modelNameInput" placeholder="e.g. gemma3:1b (leave blank for default)">
+                        <small id="installedModelsHint">Top bar displays the model name only when configured or reported by
+                            your backend.</small>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="preferredLangSelect">Preferred Chat Language</label>
+                        <select id="preferredLangSelect" name="preferredLang">
+                            <option value="auto">Auto Detect</option>
+                            <option value="en">English</option>
+                        </select>
+                        <small id="languageSupportNote">Only languages supported by the active local model are
+                            shown.</small>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="systemPromptInput">System Instruction (Optional)</label>
+                        <textarea id="systemPromptInput" rows="2"
+                            placeholder="Optional system persona for chat context..."></textarea>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="secondary-btn" id="testConnectionBtn">Test Connection</button>
+                        <button type="submit" class="primary-btn">Save Settings</button>
+                    </div>
+                    <p class="settings-feedback" id="settingsFeedback" aria-live="polite"></p>
+                </form>
+            </div>
+
+            <div id="memorySettingsPanel" class="memory-panel" role="tabpanel" aria-labelledby="memoryTabBtn" hidden>
+                <div class="memory-toggle-card">
+                    <div class="memory-toggle-copy">
+                        <span class="memory-toggle-title">Long-Term Memory</span>
+                        <span class="memory-toggle-desc">Remember approved goals, preferences &amp; projects across
+                            chats. Never saves passwords or every casual message.</span>
+                    </div>
+                    <label class="switch-control" aria-label="Enable long-term memory">
+                        <input type="checkbox" id="memoryEnabledToggle" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <form id="addMemoryForm" class="memory-add-form">
+                    <select id="addMemoryCategory" aria-label="Memory category">
+                        <option value="preferred_name">Preferred Name</option>
+                        <option value="learning_goal" selected>Learning Goal</option>
+                        <option value="programming_language">Programming Language</option>
+                        <option value="interest">Interest</option>
+                        <option value="style">Communication Style</option>
+                        <option value="preference">Preference</option>
+                        <option value="project">Ongoing Project</option>
+                        <option value="context">Shared Context</option>
+                    </select>
+                    <input type="text" id="addMemoryInput" maxlength="280"
+                        placeholder="Add memory (e.g. Call me Dinesh, or Learning Python for ML)">
+                    <button type="submit" class="primary-btn" id="addMemoryBtn">Save</button>
+                </form>
+
+                <div class="memory-controls-bar">
+                    <div class="memory-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="memorySearchInput" class="memory-search-input"
+                            placeholder="Search saved memories..." aria-label="Search saved memories">
+                        <button type="button" id="clearMemorySearchBtn" class="memory-search-clear"
+                            aria-label="Clear memory search" hidden>
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="memory-filter-row" id="memoryFilterRow" role="group" aria-label="Filter memories by category">
+                        <button type="button" class="memory-filter-pill active" data-category="all">All</button>
+                        <button type="button" class="memory-filter-pill" data-category="preferred_name">Name</button>
+                        <button type="button" class="memory-filter-pill" data-category="learning_goal">Goals</button>
+                        <button type="button" class="memory-filter-pill" data-category="programming_language">Languages</button>
+                        <button type="button" class="memory-filter-pill" data-category="interest">Interests</button>
+                        <button type="button" class="memory-filter-pill" data-category="style">Style</button>
+                        <button type="button" class="memory-filter-pill" data-category="preference">Preferences</button>
+                        <button type="button" class="memory-filter-pill" data-category="project">Projects</button>
+                        <button type="button" class="memory-filter-pill" data-category="context">Context</button>
+                    </div>
+                </div>
+
+                <div class="memory-list-header">
+                    <span id="memoriesCountText">0 saved memories</span>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <a href="privacy.html" class="danger-outline-btn" style="text-decoration:none;border-color:rgba(56,189,248,0.35);background:rgba(14,165,233,0.12);color:#7dd3fc;">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Privacy Center</span>
+                        </a>
+                        <button type="button" class="danger-outline-btn" id="clearAllMemoriesBtn" disabled>
+                            <i class="fa-regular fa-trash-can"></i>
+                            <span>Clear All</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="memories-list" id="memoriesList"></div>
+                <p class="settings-feedback" id="memoryFeedback" aria-live="polite"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HELP & ABOUT MODAL -->
+    <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="settings-modal">
+            <div class="settings-header">
+                <h2 id="helpTitle">Help &amp; About EchoMind AI</h2>
+                <button type="button" class="icon-btn" id="closeHelpBtn" aria-label="Close help">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="help-body">
+                <p>
+                    <strong>EchoMind AI</strong> is your personal offline-first AI assistant interface designed to
+                    connect to a local Python FastAPI &amp; Ollama backend.
+                </p>
+                <div class="help-block">
+                    <h3>Expected Backend Endpoints</h3>
+                    <ul>
+                        <li><code>GET /api/auth/me</code> &mdash; Verifies session and returns user identity
+                            (<code>name</code>, <code>email</code>) and optional <code>model</code>.</li>
+                        <li><code>POST /api/auth/logout</code> &mdash; Clears server authentication session.</li>
+                        <li><code>POST /api/chat</code> &mdash; Accepts
+                            <code>{ conversationId, message, messages, model }</code> and returns
+                            <code>{ reply, model }</code> (or Ollama NDJSON stream).</li>
+                    </ul>
+                </div>
+                <div class="help-block">
+                    <h3>Keyboard Shortcuts</h3>
+                    <ul>
+                        <li><code>Enter</code> &mdash; Send prompt</li>
+                        <li><code>Shift + Enter</code> &mdash; Insert a new line</li>
+                    </ul>
+                </div>
+                <div class="help-links">
+                    <a href="explore.html" class="secondary-btn help-link">Learn More About EchoMind</a>
+                    <button type="button" class="primary-btn" id="openSettingsFromHelpBtn">Open Engine Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE SYSTEM STATUS DASHBOARD MODAL -->
+    <div class="modal-backdrop" id="systemStatusModal" role="dialog" aria-modal="true" aria-labelledby="systemStatusTitle">
+        <div class="settings-modal sys-status-modal">
+            <div class="settings-header">
+                <h2 id="systemStatusTitle"><i class="fa-solid fa-heart-pulse"></i> Live System Status</h2>
+                <button type="button" class="icon-btn" id="closeSystemStatusBtn" aria-label="Close system status">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="sys-status-grid">
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Local AI</span>
+                    <strong class="sys-status-val" id="sysStatLocalAi">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatLocalAiSub">Checking configured model</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Ollama</span>
+                    <strong class="sys-status-val" id="sysStatOllama">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatOllamaSub">http://127.0.0.1:11434</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Selected Model</span>
+                    <strong class="sys-status-val" id="sysStatModel">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatModelSub">Verifying local model</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">FastAPI Backend</span>
+                    <strong class="sys-status-val" id="sysStatBackend">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatBackendSub">FastAPI local server</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Frontend</span>
+                    <strong class="sys-status-val ok" id="sysStatFrontend">Ready</strong>
+                    <span class="sys-status-sub" id="sysStatFrontendSub">Local assets loaded</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Internet</span>
+                    <strong class="sys-status-val" id="sysStatInternet">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatInternetSub">Offline-first operation</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">SOS</span>
+                    <strong class="sys-status-val" id="sysStatSos">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatSosSub">Requires SMS device for remote alert</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Android SMS Gateway</span>
+                    <strong class="sys-status-val" id="sysStatSmsDevice">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatSmsDeviceSub">Termux / Hotspot / USB port 8082</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Emergency Contacts</span>
+                    <strong class="sys-status-val" id="sysStatContacts">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatContactsSub">Saved SQLite trusted contacts</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Emergency Communication</span>
+                    <strong class="sys-status-val" id="sysStatComms">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatCommsSub">Android / GSM / LAN channel</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Last SMS Attempt</span>
+                    <strong class="sys-status-val" id="sysStatLastSmsAttempt">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatLastSmsAttemptSub">Most recent SMS or SOS</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Last SMS Result</span>
+                    <strong class="sys-status-val" id="sysStatLastSmsResult">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatLastSmsResultSub">Honest gateway feedback</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Location Capture Status</span>
+                    <strong class="sys-status-val" id="sysStatLocation">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatLocationSub">Browser geolocation</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Location Delivery Status</span>
+                    <strong class="sys-status-val" id="sysStatLocDelivery">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatLocDeliverySub">Coordinate link transmission</span>
+                </div>
+                <div class="sys-status-card">
+                    <span class="sys-status-label">Local Database</span>
+                    <strong class="sys-status-val" id="sysStatDb">Checking...</strong>
+                    <span class="sys-status-sub" id="sysStatDbSub">SQLite local store</span>
+                </div>
+            </div>
+
+            <div class="settings-actions" style="justify-content:space-between;align-items:center;margin-top:14px;">
+                <span class="sys-status-sub" id="systemStatusUpdatedAt">Live telemetry</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="secondary-btn" id="openSosFromStatusBtn">
+                        <i class="fa-solid fa-shield-heart"></i> Safety &amp; SMS
+                    </button>
+                    <button type="button" class="primary-btn" id="refreshSystemStatusBtn">
+                        <i class="fa-solid fa-rotate"></i> Refresh Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFLINE MULTILINGUAL TRANSLATOR MODAL -->
+    <div class="modal-backdrop" id="translateModal" role="dialog" aria-modal="true" aria-labelledby="translateTitle">
+        <div class="settings-modal">
+            <div class="settings-header">
+                <h2 id="translateTitle"><i class="fa-solid fa-language"></i> Offline Local Translator</h2>
+                <button type="button" class="icon-btn" id="closeTranslateBtn" aria-label="Close translator">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="translateForm" class="translate-form">
+                <div class="translate-lang-row">
+                    <select id="translateSourceLang" aria-label="Source language">
+                        <option value="auto">Auto Detect Source</option>
+                        <option value="en">English</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                    </select>
+                    <span class="translate-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                    <select id="translateTargetLang" aria-label="Target language"></select>
+                </div>
+                <textarea id="translateInputText" rows="4" placeholder="Enter text to translate offline using local Ollama..." required></textarea>
+                <div class="settings-actions">
+                    <span id="translateDetectedNote" class="study-helper-note">100% offline translation</span>
+                    <button type="submit" class="primary-btn" id="runTranslateBtn">Translate Locally</button>
+                </div>
+            </form>
+            <div class="translate-output-box" id="translateOutputBox" hidden>
+                <div class="translate-result-head">
+                    <strong id="translateResultMeta">Translated Result</strong>
+                    <div style="display:flex;gap:6px;">
+                        <button type="button" class="secondary-btn" id="listenTranslateBtn"><i class="fa-solid fa-volume-high"></i> Listen</button>
+                        <button type="button" class="secondary-btn" id="copyTranslateBtn"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                <div id="translateResultText" class="translate-result-text"></div>
+            </div>
+            <p class="settings-feedback" id="translateFeedback" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <!-- INSTALL ECHOMIND AI (PWA) MODAL -->
+    <div class="modal-backdrop" id="installPwaModal" role="dialog" aria-modal="true" aria-labelledby="installPwaTitle">
+        <div class="settings-modal install-pwa-modal">
+            <div class="settings-header">
+                <h2 id="installPwaTitle"><i class="fa-solid fa-mobile-screen-button"></i> Install EchoMind AI</h2>
+                <button type="button" class="icon-btn" id="closeInstallPwaBtn" aria-label="Close install guide">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="install-pwa-body">
+                <div class="install-pwa-hero">
+                    <img src="assets/icons/icon-192.png" onerror="this.src='assets/echomind-icon.svg'" alt="EchoMind AI App Icon" class="install-pwa-icon">
+                    <div>
+                        <strong>EchoMind AI Mobile &amp; Desktop App</strong>
+                        <p>Runs full-screen like a native app and stays synced with your laptop's Ollama AI &amp; SQLite history.</p>
+                    </div>
+                </div>
+                <div id="installPwaNativeBox" class="install-pwa-step-box" hidden>
+                    <p>Your browser supports one-tap installation for full-screen launch and home screen icon.</p>
+                    <button type="button" class="primary-btn" id="installPwaConfirmBtn" style="width:100%;justify-content:center;margin-top:8px;">
+                        <i class="fa-solid fa-download"></i> Install EchoMind AI Now
+                    </button>
+                </div>
+                <div id="installPwaGuideSteps" class="install-pwa-step-box"></div>
+                <div id="installPwaSecureNote" class="install-pwa-note" hidden></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONVERSATION CONFIRMATION MODAL -->
+    <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="settings-modal confirm-modal">
+            <div class="settings-header">
+                <h2 id="confirmTitle">Delete Conversation?</h2>
+                <button type="button" class="icon-btn" id="closeConfirmBtn" aria-label="Cancel deletion">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="confirm-text" id="confirmText">This will permanently remove this conversation from your history.
+            </p>
+            <div class="settings-actions">
+                <button type="button" class="secondary-btn" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="danger-btn" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONVERSATION THREE-DOT ACTION MENU -->
+    <div class="conv-action-menu" id="convActionMenu" role="menu" hidden>
+        <button type="button" class="conv-action-item" id="convSummaryAction" role="menuitem">
+            <i class="fa-solid fa-align-left"></i>
+            <span>Summary</span>
+        </button>
+        <button type="button" class="conv-action-item" id="convRenameAction" role="menuitem">
+            <i class="fa-regular fa-pen-to-square"></i>
+            <span>Rename</span>
+        </button>
+        <button type="button" class="conv-action-item danger" id="convDeleteAction" role="menuitem">
+            <i class="fa-regular fa-trash-can"></i>
+            <span>Delete</span>
+        </button>
+    </div>
+
+    <!-- FULL-SCREEN VOICE ASSISTANT OVERLAY (TRANSPARENT OVER COSMIC 3D CANVAS) -->
+    <div class="voice-mode-overlay" id="voiceModeOverlay" role="dialog" aria-modal="true"
+        aria-labelledby="voiceModeTitle" data-voice-state="idle" hidden>
+        <div class="voice-mode-topbar">
+            <div class="voice-mode-brand">
+                <span class="voice-mode-title" id="voiceModeTitle">EchoMind Voice Assistant</span>
+                <span class="voice-state-badge" id="voiceStateBadge">Idle</span>
+            </div>
+
+            <div class="voice-mode-settings">
+                <select id="voiceLangSelect" class="voice-select" aria-label="Voice Language"
+                    title="Select Voice Language">
+                    <option value="en-US">English (US) — Offline TTS</option>
+                    <option value="en-GB">English (UK) — Offline TTS/STT</option>
+                    <option value="kn-IN" disabled>Kannada (kn-IN) — Offline pack unavailable</option>
+                    <option value="hi-IN" disabled>Hindi (hi-IN) — Offline pack unavailable</option>
+                </select>
+
+                <select id="voiceNameSelect" class="voice-select" aria-label="Voice Profile"
+                    title="Select installed Windows local voice">
+                    <option value="">Default System Voice</option>
+                </select>
+
+                <select id="voiceRateSelect" class="voice-select" aria-label="Speech Speed"
+                    title="Select AI speech speed">
+                    <option value="-2">Speed: Slower</option>
+                    <option value="0" selected>Speed: Normal</option>
+                    <option value="2">Speed: Faster</option>
+                </select>
+
+                <select id="voiceSttModeSelect" class="voice-select" aria-label="Speech Recognition Mode"
+                    title="Speech-to-Text Engine">
+                    <option value="auto">Speech: Auto (Live / Local)</option>
+                    <option value="browser">Speech: Browser Live</option>
+                    <option value="offline">Speech: 100% Offline (Local SAPI)</option>
+                </select>
+
+                <button type="button" class="voice-toggle-chip" id="voiceAutoSpeakBtn"
+                    aria-pressed="false" title="Automatically speak AI replies in Voice Mode">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>Auto-Speak</span>
+                </button>
+
+                <button type="button" class="voice-toggle-chip" id="voiceAutoSendBtn"
+                    aria-pressed="false" title="Automatically send speech after natural pause (or keep OFF to review first)">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Review Before Send</span>
+                </button>
+
+                <button type="button" class="voice-close-btn" id="closeVoiceModeBtn" title="Return to Chat">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back to Chat</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="voice-mode-center">
+            <div class="voice-orb-stage" id="voiceOrbStage">
+                <div class="voice-orb-ring ring-1"></div>
+                <div class="voice-orb-ring ring-2"></div>
+                <div class="voice-orb-ring ring-3"></div>
+                <canvas id="voiceOrbCanvas" width="320" height="320" aria-hidden="true"></canvas>
+                <div class="voice-orb-core" id="voiceOrbCore">
+                    <i class="fa-solid fa-microphone-lines" id="voiceOrbIcon"></i>
+                </div>
+            </div>
+
+            <p class="voice-orb-hint" id="voiceOrbHint">Click the microphone to speak. Review your words below before sending.</p>
+
+            <div class="voice-reply-box" id="voiceReplyBox" hidden>
+                <div class="voice-reply-head">
+                    <span>EchoMind AI</span>
+                    <button type="button" class="voice-pill-btn" id="voiceModeReplayBtn" title="Replay AI voice response">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>Replay</span>
+                    </button>
+                </div>
+                <div class="voice-reply-text" id="voiceReplyText"></div>
+            </div>
+
+            <form class="voice-transcript-box" id="voiceTranscriptForm">
+                <textarea id="voiceTranscriptInput" rows="2"
+                    placeholder="Recognized speech appears here so you can edit or send..."></textarea>
+                <button type="submit" class="voice-send-btn" id="voiceSendBtn" title="Send message" disabled>
+                    <i class="fa-solid fa-arrow-up"></i>
+                    <span>Send</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="voice-mode-controls">
+            <div class="voice-deck-row">
+                <button type="button" class="voice-secondary-btn" id="voiceModePauseBtn" disabled
+                    title="Pause or resume speaking">
+                    <i class="fa-solid fa-pause"></i>
+                    <span>Pause</span>
+                </button>
+
+                <button type="button" class="voice-primary-mic" id="voiceModeMicBtn"
+                    aria-label="Toggle voice microphone" title="Start or stop listening">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+
+                <button type="button" class="voice-secondary-btn danger" id="voiceModeStopBtn" disabled
+                    title="Stop AI voice output">
+                    <i class="fa-solid fa-stop"></i>
+                    <span>Stop Voice</span>
+                </button>
+            </div>
+            <p class="voice-privacy-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Microphone activates only when clicked &bull; Offline voice uses local Windows SAPI + local Ollama AI
+            </p>
+        </div>
+    </div>
+
+    <!-- DISCREET 5-SECOND EMERGENCY ACTIVATION OVERLAY -->
+    <div class="sos-countdown-overlay" id="sosCountdownOverlay" role="dialog" aria-modal="true" aria-labelledby="sosCountdownTitle" hidden>
+        <div class="sos-countdown-card">
+            <div class="sos-countdown-head">
+                <span class="sos-countdown-tag">COVERT SOS ARMED</span>
+                <span id="sosCountdownLocStatus" class="sos-loc-inline">Checking device location...</span>
+            </div>
+            <h2 id="sosCountdownTitle">Silent Emergency Activation In</h2>
+            <div class="sos-countdown-ring">
+                <span id="sosCountdownSeconds">5</span>
+            </div>
+            <p class="sos-countdown-sub">Alarms remain silent by default. Event and available location will be logged locally.</p>
+            <button type="button" class="sos-cancel-btn" id="sosCancelCountdownBtn">CANCEL SOS</button>
+            <button type="button" class="voice-pill-btn" id="sosTriggerTestNowBtn" style="margin-top:8px;">Run Safe Test Instead (No Alert Sent)</button>
+        </div>
+    </div>
+
+    <script src="assets/vendor/three.min.js" defer></script>
+    <script src="chat-scene.js?v=20261220e" defer></script>
+    <script src="voice.js?v=20261220e" defer></script>
+    <script src="study.js?v=20261216" defer></script>
+    <script src="knowledge.js?v=20261216" defer></script>
+    <script src="lab.js?v=20261216b" defer></script>
+    <script src="workspace.js?v=20261216" defer></script>
+    <script src="sos.js?v=20261218d" defer></script>
+    <script src="chat.js?v=20261220e" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030718">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EchoMind AI">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/echomind-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
+    <title>EchoMind AI | Privacy &amp; Security Dashboard</title>
+
+    <link rel="stylesheet" href="privacy.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+</head>
+
+<body class="privacy-page">
+    <div class="privacy-bg" aria-hidden="true"></div>
+    <canvas id="privacyStars" class="privacy-stars" aria-hidden="true"></canvas>
+
+    <div class="privacy-shell">
+        <header class="privacy-topbar">
+            <div class="topbar-left">
+                <a href="chat.html" class="back-chat-btn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back to Chat</span>
+                </a>
+                <span class="brand-title"><i class="fa-solid fa-shield-halved"></i> EchoMind <b>Privacy Center</b></span>
+            </div>
+
+            <div class="topbar-right">
+                <span class="user-badge" id="privacyUserBadge">Verifying session...</span>
+                <button type="button" class="danger-outline-btn" id="logoutBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="privacy-grid">
+            <!-- 1. ACCOUNT SECURITY STATUS -->
+            <section class="priv-card">
+                <div class="priv-card-head">
+                    <h2><i class="fa-solid fa-user-shield"></i> Account Security Status</h2>
+                </div>
+                <div class="kv-list" id="accountSecurityList">
+                    <div class="kv-row"><span>Identity</span><strong id="accEmail">Loading...</strong></div>
+                    <div class="kv-row"><span>Password Hashing</span><strong id="accHash">Loading...</strong></div>
+                    <div class="kv-row"><span>Session Protection</span><strong id="accSessionAuth">Loading...</strong></div>
+                    <div class="kv-row"><span>Inactivity Auto-Logout</span><strong id="accIdleTimeout">Loading...</strong></div>
+                    <div class="kv-row"><span>Active Sessions</span><strong id="accSessionCount">Loading...</strong></div>
+                    <div class="kv-row"><span>Last Active</span><strong id="accLastActive">Loading...</strong></div>
+                </div>
+                <div class="card-actions">
+                    <button type="button" class="secondary-btn" id="revokeAllSessionsBtn">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span>Revoke All Sessions</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. LOCAL AI PROCESSING STATUS -->
+            <section class="priv-card">
+                <div class="priv-card-head">
+                    <h2><i class="fa-solid fa-microchip"></i> Local AI Processing Status</h2>
+                </div>
+                <div class="kv-list">
+                    <div class="kv-row"><span>Offline Mode</span><strong id="aiOfflineMode">Checking...</strong></div>
+                    <div class="kv-row"><span>Runtime Endpoint</span><strong id="aiLoopback">Checking...</strong></div>
+                    <div class="kv-row"><span>Local Ollama Engine</span><strong id="aiConnected">Checking...</strong></div>
+                    <div class="kv-row"><span>Active Chat Model</span><strong id="aiActiveModel">Checking...</strong></div>
+                    <div class="kv-row"><span>Embedding Model</span><strong id="aiEmbedModel">Checking...</strong></div>
+                    <div class="kv-row"><span>Cached UI Assets</span><strong id="aiAssetsReady">Checking...</strong></div>
+                </div>
+                <p class="card-note">
+                    Conversations, vector chunks, and SQLite records remain strictly on this machine inside local storage (`data/echomind.db`). Database files are not full-disk encrypted by EchoMind; OS-level disk encryption (such as BitLocker) protects data at rest on the host drive.
+                </p>
+            </section>
+
+            <!-- 3. STORED CONVERSATIONS -->
+            <section class="priv-card priv-card-wide">
+                <div class="priv-card-head">
+                    <h2><i class="fa-regular fa-comments"></i> Stored Conversations (<span id="convCountBadge">0</span>)</h2>
+                    <button type="button" class="danger-outline-btn" id="clearAllConvsBtn" disabled>
+                        <i class="fa-regular fa-trash-can"></i>
+                        <span>Clear All Chats</span>
+                    </button>
+                </div>
+                <div class="items-list" id="conversationsList"></div>
+            </section>
+
+            <!-- 4. UPLOADED DOCUMENTS & CHUNKS -->
+            <section class="priv-card priv-card-wide">
+                <div class="priv-card-head">
+                    <h2><i class="fa-regular fa-file-pdf"></i> Uploaded Documents &amp; Vectors (<span id="docCountBadge">0</span>)</h2>
+                    <button type="button" class="danger-outline-btn" id="clearAllDocsBtn" disabled>
+                        <i class="fa-regular fa-trash-can"></i>
+                        <span>Delete All Documents</span>
+                    </button>
+                </div>
+                <div class="items-list" id="documentsList"></div>
+            </section>
+
+            <!-- 5. LONG-TERM MEMORY PRIVACY CONTROLS -->
+            <section class="priv-card priv-card-wide">
+                <div class="priv-card-head">
+                    <h2><i class="fa-solid fa-brain"></i> Memory Controls (<span id="memCountBadge">0</span>)</h2>
+                    <div class="head-controls">
+                        <label class="toggle-inline">
+                            <input type="checkbox" id="privMemoryToggle" checked>
+                            <span>Enable Memory</span>
+                        </label>
+                        <button type="button" class="danger-outline-btn" id="clearAllMemsBtn" disabled>
+                            <i class="fa-regular fa-trash-can"></i>
+                            <span>Clear All Memories</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="items-list" id="memoriesList"></div>
+            </section>
+
+            <!-- 6. ACCOUNT DATA DELETION -->
+            <section class="priv-card priv-card-wide danger-zone">
+                <div class="priv-card-head">
+                    <h2><i class="fa-solid fa-triangle-exclamation"></i> Permanent Data Deletion</h2>
+                </div>
+                <p class="card-note">
+                    Erase every conversation, message, uploaded PDF document, vector embedding chunk, and saved long-term memory associated with your account in one operation. Your login credentials remain intact until you sign out or revoke sessions.
+                </p>
+                <div class="card-actions">
+                    <button type="button" class="danger-btn" id="eraseAllDataBtn">
+                        <i class="fa-solid fa-trash"></i>
+                        <span>Erase All Stored Data</span>
+                    </button>
+                </div>
+                <p class="status-feedback" id="privacyStatusMsg" aria-live="polite"></p>
+            </section>
+        </main>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="modal-backdrop" id="privConfirmModal" role="dialog" aria-modal="true" aria-labelledby="privConfirmTitle">
+        <div class="confirm-dialog">
+            <div class="confirm-head">
+                <h3 id="privConfirmTitle">Confirm Deletion</h3>
+                <button type="button" class="icon-btn" id="privCloseConfirmBtn" aria-label="Cancel">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="confirm-body" id="privConfirmText"></p>
+            <div class="confirm-actions">
+                <button type="button" class="secondary-btn" id="privCancelConfirmBtn">Cancel</button>
+                <button type="button" class="danger-btn" id="privExecConfirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="privacy.js" defer></script>
+    <script>
+        if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+        }
+    </script>
+</body>
+
+</html>
